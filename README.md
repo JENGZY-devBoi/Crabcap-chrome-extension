@@ -65,6 +65,7 @@ python3 -m http.server 5178      # รันที่โฟลเดอร์ ba
 | เลือกพื้นที่ | overlay ให้ลากกรอบ แล้วครอปจากภาพส่วนที่มองเห็น | |
 | เลือก element | คลิก element แล้วแคปด้วย CDP แบบ clip | element สูงเกินจอก็แคปได้ครบ |
 | ทั้งหน้า | เตรียมหน้า → ขยาย viewport ครั้งเดียว → แคปทีละท่อน → ต่อภาพ | ดูหัวข้อถัดไป |
+| หน้าต่าง รวม DevTools | `chrome.desktopCapture` ให้เลือกหน้าต่าง แล้วดึงภาพ 1 เฟรม | ติดแถบของ browser และ DevTools ด้วย Chrome ถามให้เลือกหน้าต่างทุกครั้ง ขอสิทธิ์ตอนใช้ครั้งแรก |
 
 ## ขั้นตอนแคปทั้งหน้า (ทำไมไม่มีปัญหาแบบ extension ทั่วไป)
 
@@ -90,7 +91,8 @@ python3 -m http.server 5178      # รันที่โฟลเดอร์ ba
 
 ```
 manifest.json
-background.js             service worker: ควบคุมการแคปทุกโหมด
+background.js             service worker: ควบคุมการแคป (ยกเว้นแคปหน้าต่าง)
+capture-window.html/js    แคปหน้าต่าง รวม DevTools (Screen Capture)
 lib/page-prep.js          ฟังก์ชันที่ฉีดเข้าหน้าเว็บ: เตรียมหน้า / รอ / คืนสภาพ
 lib/db.js                 เก็บภาพใน IndexedDB (ไม่จำกัดจำนวน)
 lib/thumb.js              สร้างภาพย่อ (ใช้ได้ทั้ง service worker และหน้าเว็บ)

@@ -36,12 +36,41 @@ const RESTRICTED = /^(chrome|edge|about|devtools|view-source|chrome-extension):|
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
 if (tab?.url && RESTRICTED.test(tab.url)) {
-  for (const btn of document.querySelectorAll('.mode')) btn.disabled = true;
+  // แคปหน้าต่างใช้ Screen Capture ไม่ต้องเข้าถึงหน้าเว็บ จึงใช้ได้แม้หน้า chrome://
+  for (const btn of document.querySelectorAll('.mode:not([data-mode="window"])')) btn.disabled = true;
   document.getElementById('blocked').hidden = false;
 }
 
+// แสดงเพิ่มเติม: ตัวเลือกที่ใช้ไม่บ่อย (แคปหน้าต่าง รวม DevTools) ซ่อนไว้ จำว่าเปิดไว้หรือไม่
+const MORE_KEY = 'crabcap-popup-more';
+const moreToggle = document.getElementById('more-toggle');
+function renderMore() {
+  const open = localStorage.getItem(MORE_KEY) === '1';
+  for (const el of document.querySelectorAll('.more-item')) el.hidden = !open;
+  moreToggle.setAttribute('aria-expanded', String(open));
+  document.getElementById('more-text').textContent = t(open ? 'showLess' : 'showMore');
+}
+moreToggle.addEventListener('click', () => {
+  localStorage.setItem(MORE_KEY, localStorage.getItem(MORE_KEY) === '1' ? '0' : '1');
+  renderMore();
+});
+renderMore();
+document.addEventListener('langchange', renderMore);
+
 for (const btn of document.querySelectorAll('.mode')) {
   btn.addEventListener('click', async () => {
+    if (btn.dataset.mode === 'window') {
+      // แคปหน้าต่าง (รวม DevTools): หน้าต่างเล็กแยก (capture-window.js) เปิดหน้าต่างเลือกของ Chrome
+      await chrome.windows.create({
+        url: chrome.runtime.getURL(`capture-window.html?tab=${tab.id}`),
+        type: 'popup',
+        width: 400,
+        height: 300,
+        focused: true,
+      });
+      window.close();
+      return;
+    }
     try {
       await chrome.runtime.sendMessage({ type: 'capture', mode: btn.dataset.mode, tabId: tab.id });
     } catch (_) {

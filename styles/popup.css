@@ -102,6 +102,44 @@ main {
   border-top: 1px solid var(--line);
 }
 
+.mode[hidden] {
+  display: none;
+}
+
+/* แสดงเพิ่มเติม: แถวท้ายกล่องตัวเลือก */
+.more-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+}
+
+.more-toggle:hover,
+.more-toggle:focus-visible {
+  color: var(--ink);
+  background: rgb(var(--fg-rgb) / 0.04);
+  outline: none;
+}
+
+.more-toggle .icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.15s;
+}
+
+.more-toggle[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+
 .mode::before {
   content: '';
   position: absolute;

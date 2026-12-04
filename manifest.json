@@ -5,6 +5,7 @@
   "description": "Full-page screenshots in one snap. Mark up, crop, done.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "debugger", "scripting", "storage", "clipboardWrite", "favicon", "unlimitedStorage"],
+  "optional_permissions": ["desktopCapture"],
   "background": {
     "service_worker": "background.js",
     "type": "module"

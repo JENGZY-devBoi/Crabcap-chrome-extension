@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CrabCap</title>
+  <script src="lib/boot.js"></script>
+  <link rel="stylesheet" href="styles/base.css">
+  <style>
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      box-sizing: border-box;
+      text-align: center;
+    }
+    main {
+      display: grid;
+      justify-items: center;
+      gap: 10px;
+      max-width: 340px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+    p.error {
+      color: var(--danger);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="icons/mascot.svg" alt="" width="78" height="60">
+    <h1 data-i18n="windowPickTitle"></h1>
+    <p id="msg" data-i18n="windowPickBody"></p>
+    <div class="actions">
+      <button class="btn primary" id="go" type="button" data-icon="devtools" hidden><span data-i18n="windowPickButton"></span></button>
+      <button class="btn" id="cancel" type="button"><span data-i18n="cancel"></span></button>
+    </div>
+  </main>
+  <script type="module" src="capture-window.js"></script>
+</body>
+</html>
