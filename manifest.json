@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "CrabCap",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Full-page screenshots in one snap. Mark up, crop, done.",
   "minimum_chrome_version": "116",
   "permissions": ["activeTab", "debugger", "scripting", "storage", "clipboardWrite", "favicon", "unlimitedStorage"],
