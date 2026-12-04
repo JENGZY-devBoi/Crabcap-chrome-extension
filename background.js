@@ -63,6 +63,54 @@ chrome.commands.onCommand.addListener((command, tab) => {
   if (mode && tab) startCapture(mode, tab);
 });
 
+// ---------- เมนูคลิกขวา ----------
+// มีหลายรายการ Chrome จะรวมไว้ใต้ "CrabCap" ให้เอง
+const MENU_ITEMS = [
+  ['full', 'captureFullTitle'],
+  ['visible', 'captureVisibleTitle'],
+  ['select', 'captureSelectTitle'],
+  ['element', 'captureElementTitle'],
+  ['sep', null],
+  ['window', 'captureWindowTitle'],
+];
+
+async function buildMenus() {
+  await loadLang();
+  await chrome.contextMenus.removeAll();
+  for (const [id, key] of MENU_ITEMS) {
+    chrome.contextMenus.create({
+      id: `crabcap-${id}`,
+      ...(key ? { title: t(key) } : { type: 'separator' }),
+      contexts: ['page', 'selection', 'link', 'image', 'video', 'frame', 'editable'],
+      documentUrlPatterns: ['http://*/*', 'https://*/*', 'file:///*'],
+    });
+  }
+}
+
+chrome.runtime.onInstalled.addListener(buildMenus);
+chrome.runtime.onStartup.addListener(buildMenus);
+// เปลี่ยนภาษาแล้ว ชื่อเมนูเปลี่ยนตาม
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && changes.lang) buildMenus();
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  const mode = String(info.menuItemId).replace('crabcap-', '');
+  if (!tab) return;
+  if (mode === 'window') {
+    // เหมือนปุ่มใน popup: หน้าต่างเล็กที่เปิดตัวเลือกหน้าต่างของ Chrome
+    chrome.windows.create({
+      url: chrome.runtime.getURL(`capture-window.html?tab=${tab.id}`),
+      type: 'popup',
+      width: 400,
+      height: 300,
+      focused: true,
+    });
+    return;
+  }
+  startCapture(mode, tab);
+});
+
 async function startCapture(mode, tab) {
   await loadLang();
   if (!tab?.url || RESTRICTED_URLS.some((re) => re.test(tab.url))) {
