@@ -2,6 +2,7 @@ import { getCapture, patchCapture, listCaptures, deleteCapture } from './lib/db.
 import { Cropper, cropBlob, shiftAnnotations } from './lib/crop.js';
 import { makeThumb } from './lib/thumb.js';
 import { buildImages } from './lib/compose.js';
+import { imagesToPdf } from './lib/pdf.js';
 import { Annotator, COLORS, TOOLS, SIZES, FILLS, HEADS, OUTLINES, SHAPES, DASHES, DASH_TYPES, BORDERS, BORDER_TYPES, FONT_SIZES, FONT_TYPES, SIZED_TYPES, FILLED_TYPES, STEP_FILL_TYPES, HEAD_TYPES, OUTLINE_TYPES, SHAPE_TYPES, NO_COLOR_TYPES, DEFAULT_SIZE, DEFAULT_STEP_FILL } from './lib/annotate.js';
 import { hydrateIcons, icon, toast, hostOf, downloadBlob, shortcutKey, shortcutLabel, modKey, setTip } from './lib/ui.js';
 import { t, applyI18n } from './lib/i18n.js';
@@ -1823,12 +1824,21 @@ function fileName(index, count, tag = '') {
   return `${captureFileName(record, `${tag}${suffix}`)}.png`;
 }
 
-/** kind: 'edited' = รวมครอปและโน้ต (ค่าเริ่มต้น), 'original' = ภาพที่แคปมา */
-async function download(kind = 'edited') {
+/**
+ * kind: 'edited' = รวมครอปและโน้ต (ค่าเริ่มต้น), 'original' = ภาพที่แคปมา
+ * format: 'png' = ไฟล์ภาพ (ภาพยาวที่แบ่งไว้ได้หลายไฟล์), 'pdf' = PDF ไฟล์เดียว
+ */
+async function download(kind = 'edited', format = 'png') {
   if (els.download.disabled) return;
   try {
     const original = kind === 'original';
+    if (format === 'pdf') toast(t('pdfMaking'));
     const blobs = original ? await originalBlobs() : await outputBlobs();
+    if (format === 'pdf') {
+      downloadBlob(await imagesToPdf(blobs), `${captureFileName(record, original ? '_original' : '')}.pdf`);
+      toast(t('downloaded'));
+      return;
+    }
     blobs.forEach((b, i) => downloadBlob(b, fileName(i, blobs.length, original ? '_original' : '')));
     toast(blobs.length > 1 ? t('downloadedFiles', { n: blobs.length }) : t('downloaded'));
   } catch (err) {
@@ -1951,7 +1961,7 @@ els.downloadMenu.addEventListener('click', (e) => {
   const item = e.target.closest('[data-kind]');
   if (!item) return;
   openDownloadMenu(false);
-  download(item.dataset.kind);
+  download(item.dataset.kind, item.dataset.format);
 });
 document.addEventListener('click', (e) => {
   if (!els.downloadMenu.hidden && !e.target.closest('#download-split')) openDownloadMenu(false);

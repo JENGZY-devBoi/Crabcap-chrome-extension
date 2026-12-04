@@ -866,21 +866,47 @@ body.cropping .canvas {
   left: auto;
   right: 0;
   transform: none;
-  min-width: 230px;
+  min-width: 200px;
+}
+
+/* หัวกลุ่มในเมนูดาวน์โหลด: ชื่อแบบ (ที่แก้ไขแล้ว / ต้นฉบับ) และคำอธิบายสั้นต่อท้าย */
+.dl-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 10px 2px;
+}
+
+.dl-group strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dl-group small {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.dl-sep {
+  display: block;
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line);
 }
 
 .download-item {
-  align-items: flex-start;
-  padding: 8px 10px;
+  align-items: center;
+  padding: 5px 10px;
 }
 
-/* ไอคอนหน้าตัวเลือกดาวน์โหลด (ดินสอ = ที่แก้ไขแล้ว, รูปภาพ = ต้นฉบับ) */
+/* ไอคอนหน้าชนิดไฟล์ (รูปภาพ = PNG, เอกสาร = PDF) */
 .download-item .item-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border: 1px solid var(--line);
   background: rgb(var(--fg-rgb) / 0.04);
   color: var(--ink-soft);
@@ -896,19 +922,9 @@ body.cropping .canvas {
   color: var(--marker-ink);
 }
 
-.download-item .item-text {
-  display: grid;
-  gap: 1px;
-}
-
 .download-item strong {
   font-size: 13px;
   font-weight: 600;
-}
-
-.download-item small {
-  font-size: 11px;
-  color: var(--ink-soft);
 }
 
 /* ขอบพื้นที่เบลอ (แสดงเฉพาะบนจอ ไม่ติดไปกับภาพที่ส่งออก) */

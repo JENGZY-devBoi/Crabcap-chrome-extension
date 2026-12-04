@@ -21,13 +21,20 @@
         <button class="btn primary" id="download" type="button" disabled data-icon="download"><span data-i18n="downloadPng"></span></button>
         <button class="btn primary split-more" id="download-more" type="button" disabled aria-haspopup="menu" aria-expanded="false" data-i18n-aria="downloadOptions"><span class="dd-caret" aria-hidden="true"></span></button>
         <div class="dd-menu split-menu" id="download-menu" role="menu" hidden>
-          <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited">
-            <span class="item-icon" data-icon="rename" aria-hidden="true"></span>
-            <span class="item-text"><strong data-i18n="downloadEdited"></strong><small data-i18n="downloadEditedDesc"></small></span>
+          <p class="dl-group"><strong data-i18n="downloadEdited"></strong><small data-i18n="downloadEditedDesc"></small></p>
+          <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited" data-format="png">
+            <span class="item-icon" data-icon="image" aria-hidden="true"></span><strong>PNG</strong>
           </button>
-          <button class="dd-item download-item" type="button" role="menuitem" data-kind="original">
-            <span class="item-icon" data-icon="image" aria-hidden="true"></span>
-            <span class="item-text"><strong data-i18n="downloadOriginal"></strong><small data-i18n="downloadOriginalDesc"></small></span>
+          <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited" data-format="pdf">
+            <span class="item-icon" data-icon="pdf" aria-hidden="true"></span><strong>PDF</strong>
+          </button>
+          <span class="dl-sep" aria-hidden="true"></span>
+          <p class="dl-group"><strong data-i18n="downloadOriginal"></strong><small data-i18n="downloadOriginalDesc"></small></p>
+          <button class="dd-item download-item" type="button" role="menuitem" data-kind="original" data-format="png">
+            <span class="item-icon" data-icon="image" aria-hidden="true"></span><strong>PNG</strong>
+          </button>
+          <button class="dd-item download-item" type="button" role="menuitem" data-kind="original" data-format="pdf">
+            <span class="item-icon" data-icon="pdf" aria-hidden="true"></span><strong>PDF</strong>
           </button>
         </div>
       </div>
