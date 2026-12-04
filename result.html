@@ -110,6 +110,13 @@
 
   <p id="notes" class="notes" hidden></p>
   <main id="canvas" class="canvas"></main>
+  <!-- โหมดซ่อนรายละเอียด: แสดงแทนภาพจริง (CSS แสดง/ซ่อนตาม html[data-private] ตั้งแต่ก่อนสคริปต์ทำงาน) -->
+  <div class="private-cover" id="private-cover">
+    <img class="mascot" src="icons/mascot-static.svg" alt="" width="78" height="60">
+    <strong data-i18n="privateCoverTitle"></strong>
+    <span data-i18n="privateCoverBody"></span>
+    <button class="btn" id="private-reveal" type="button" data-icon="eye"><span data-i18n="privateReveal"></span></button>
+  </div>
 
   <footer class="crop-footer" id="crop-bar" hidden>
     <span class="crop-size" id="crop-size"></span>

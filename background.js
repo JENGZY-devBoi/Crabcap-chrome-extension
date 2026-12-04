@@ -1,4 +1,4 @@
-import { saveCapture, pruneCaptures } from './lib/db.js';
+import { saveCapture } from './lib/db.js';
 import { getSettings } from './lib/settings.js';
 import { preparePage, settlePage, restorePage, locateMarkedElement, pageScrolls } from './lib/page-prep.js';
 import { makeThumb } from './lib/thumb.js';
@@ -21,7 +21,6 @@ const PROGRESS_LABEL_KEYS = ['progressTitle', 'errorTitle', 'cancelling', 'cance
 
 const SEGMENT_HEIGHT = 4096; // แคปทีละท่อน (หน่วยหลังซูม) เพื่อไม่ให้ชนเพดานขนาดภาพของ GPU
 const MAX_CSS_HEIGHT = 50000;
-const KEEP_CAPTURES = 30;
 
 const RESTRICTED_URLS = [
   /^chrome:/,
@@ -416,14 +415,12 @@ async function openResult(tab, record) {
   await saveCapture(record);
   const batch = await getBatch();
   if (batch.on) {
-    // โหมดแคปหลายรูป: เก็บไว้ก่อน ไม่เปิดหน้าแก้ไข (ไม่ลบรูปในชุดนี้ทิ้งแม้เกินจำนวนที่เก็บปกติ)
+    // โหมดแคปหลายรูป: เก็บไว้ก่อน ไม่เปิดหน้าแก้ไข
     batch.ids.push(record.id);
     await setBatch(batch);
-    await pruneCaptures(Math.max(KEEP_CAPTURES, batch.ids.length));
     await progress.saved(tab.id, t('batchSavedText', { n: batch.ids.length }));
     return;
   }
-  await pruneCaptures(KEEP_CAPTURES);
   await chrome.tabs.create({
     url: chrome.runtime.getURL(`result.html#${record.id}`),
     windowId: tab.windowId,

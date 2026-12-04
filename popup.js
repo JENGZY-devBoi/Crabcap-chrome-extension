@@ -1,6 +1,5 @@
 import { renderSettings } from './lib/settings-panel.js';
-import { listCaptures } from './lib/db.js';
-import { hydrateIcons, hostOf, relativeTime } from './lib/ui.js';
+import { hydrateIcons } from './lib/ui.js';
 import { t, applyI18n } from './lib/i18n.js';
 import { getBatch, setBatch } from './lib/batch.js';
 
@@ -89,10 +88,6 @@ function openPage(path, { library = false } = {}) {
   window.close();
 }
 document.getElementById('history').addEventListener('click', () => openPage('history.html'));
-document.getElementById('all').addEventListener('click', (e) => {
-  e.preventDefault();
-  openPage('history.html');
-});
 
 // แสดงปุ่มลัดตามที่ผู้ใช้ตั้งไว้จริง
 const commands = await chrome.commands.getAll();
@@ -106,32 +101,3 @@ function renderShortcutTips() {
 }
 renderShortcutTips();
 document.addEventListener('langchange', renderShortcutTips);
-
-// ภาพล่าสุด
-try {
-  const recent = await listCaptures(3);
-  if (recent.length) {
-    const wrap = document.getElementById('thumbs');
-    for (const rec of recent) {
-      const a = document.createElement('a');
-      a.className = 'thumb';
-      a.href = `result.html#${encodeURIComponent(rec.id)}`;
-      a.title = `${rec.title || rec.url}\n${relativeTime(rec.createdAt)}`;
-      const img = document.createElement('span');
-      img.className = 'img';
-      const src = rec.thumb || rec.segments?.[0];
-      if (src) img.style.backgroundImage = `url(${URL.createObjectURL(src)})`;
-      const cap = document.createElement('small');
-      cap.textContent = hostOf(rec.url);
-      a.append(img, cap);
-      a.addEventListener('click', (e) => {
-        e.preventDefault();
-        openPage(`result.html#${encodeURIComponent(rec.id)}`);
-      });
-      wrap.append(a);
-    }
-    document.getElementById('recent').hidden = false;
-  }
-} catch (err) {
-  console.warn('[CrabCap] could not read recent captures', err);
-}

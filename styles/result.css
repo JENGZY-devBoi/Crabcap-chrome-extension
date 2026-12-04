@@ -1293,6 +1293,53 @@ body.cropping .canvas {
   background: var(--surface);
 }
 
+/* ---------- ซ่อนรายละเอียด ---------- */
+.private-cover {
+  display: none;
+}
+
+html[data-private] body:not(.revealed) .canvas {
+  visibility: hidden;
+}
+
+html[data-private] body:not(.revealed) .private-cover {
+  position: fixed;
+  top: 55%;
+  left: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 320px;
+  padding: 28px 32px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.private-cover strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.private-cover .btn {
+  margin-top: 8px;
+}
+
+.library-thumb.masked {
+  display: grid;
+  place-items: center;
+  color: var(--ink-faint);
+}
+
+.library-thumb.masked .icon {
+  width: 22px;
+  height: 22px;
+}
+
 .library-thumb img {
   display: block;
   width: 100%;

@@ -34,12 +34,6 @@ body {
   font-size: 16px;
 }
 
-.brand h1::before {
-  content: '·';
-  margin-right: 10px;
-  color: var(--ink-faint);
-}
-
 .brand h1 {
   margin: 0;
   font-size: 16px;
@@ -132,10 +126,173 @@ body {
   font-weight: 600;
 }
 
-.filters .hint {
-  margin-left: auto;
-  font-size: 12px;
+/* ซ่อนรายละเอียด: ไอคอนรูปภาพแทนภาพย่อจริง */
+.card .preview.masked {
+  display: grid;
+  place-items: center;
   color: var(--ink-faint);
+}
+
+.card .preview.masked .icon {
+  width: 34px;
+  height: 34px;
+  stroke-width: 1.4;
+}
+
+.sites.list .card .preview.masked .icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* ปุ่มสลับมุมมอง: ตาราง / รายการ (ปุ่มติดกันเป็นชุดเดียว) */
+/* เรียงลำดับและเลือกวันที่ (ชิดขวา ก่อนปุ่มสลับมุมมอง) */
+.filters .when-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+/* segment control: ปุ่มติดกันเป็นแถบเดียว ปุ่มที่เลือกอยู่ขอบส้มทับเส้นข้างๆ */
+.filters .seg,
+.filters .view-toggle {
+  display: inline-flex;
+}
+
+.filters .seg button + button,
+.filters .view-toggle button + button {
+  margin-left: -1px;
+}
+
+.filters .seg button:hover,
+.filters .view-toggle button:hover {
+  position: relative;
+  z-index: 1;
+}
+
+.filters .seg button[aria-pressed='true'],
+.filters .view-toggle button[aria-pressed='true'] {
+  position: relative;
+  z-index: 2;
+}
+
+.filters .date-pick {
+  position: relative;
+  display: inline-flex;
+}
+
+/* input จริงซ่อนไว้ใต้ปุ่ม ให้ปฏิทินเปิดตรงตำแหน่งปุ่ม */
+.filters .date-pick input {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filters .date-pick .date-clear {
+  margin-left: -1px;
+  padding: 4px 7px;
+}
+
+.filters .view-toggle button {
+  padding: 4px 7px;
+}
+
+.filters .view-toggle button .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- มุมมองรายการ: การ์ดเป็นแถว ภาพย่อซ้าย ชื่อกลาง ข้อมูลและปุ่มขวา ---------- */
+.sites.list .grid {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.sites.list .card {
+  cursor: pointer;
+  grid-template-columns: 128px minmax(0, 1fr) auto;
+  grid-template-rows: none;
+  align-items: center;
+}
+
+.sites.list .card .preview {
+  aspect-ratio: auto;
+  height: 76px;
+  border-bottom: 0;
+  border-right: 1px solid var(--line);
+}
+
+.sites.list .card .meta {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+  align-items: center;
+  padding: 10px 14px;
+}
+
+.sites.list .card .meta h2,
+.sites.list .card .meta .host {
+  grid-column: 1;
+}
+
+/* ข้อมูลเป็นคอลัมน์กว้างคงที่ ทุกแถวจึงตรงกันเหมือนตาราง: โหมด | เวลา | ขนาด | โน้ต
+   (ระบุคอลัมน์ให้แต่ละอย่าง แถวที่ไม่มีขนาดหรือโน้ตจะเว้นช่องไว้ ไม่เลื่อนช่องอื่นมาแทน) */
+.sites.list .card .info {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  grid-template-columns: 124px 132px 112px 64px;
+  align-items: center;
+  justify-items: start;
+  gap: 0 12px;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.sites.list .card .info > * {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sites.list .card .info .chip:not(.notes) {
+  grid-column: 1;
+}
+
+.sites.list .card .info time {
+  grid-column: 2;
+}
+
+.sites.list .card .info .size {
+  grid-column: 3;
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.sites.list .card .info .notes {
+  grid-column: 4;
+}
+
+.sites.list .card .tools {
+  position: static;
+  padding-right: 10px;
+}
+
+.sites.list .card .tools button {
+  background: none;
+  color: var(--ink-soft);
+  backdrop-filter: none;
+}
+
+/* ช่องเลือกอยู่มุมซ้ายบนของภาพย่อ (แถวเตี้ย จึงชิดขอบกว่ามุมมองตาราง) */
+.sites.list .card .pick {
+  top: 6px;
+  left: 6px;
 }
 
 /* ---------- กลุ่มตามเว็บ ---------- */
@@ -152,6 +309,53 @@ body {
   padding-bottom: 10px;
   margin-bottom: 14px;
   border-bottom: 1px solid var(--line);
+}
+
+/* พับเก็บ/กางแต่ละเว็บ */
+.site-fold {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  flex: none;
+}
+
+.site-fold .icon {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.15s;
+}
+
+.site-fold:hover {
+  color: var(--ink);
+  background: rgb(var(--fg-rgb) / 0.06);
+}
+
+.site.folded .site-fold .icon {
+  transform: rotate(-90deg);
+}
+
+.site-head {
+  cursor: pointer;
+  user-select: none;
+}
+
+.site-head:hover .site-fold {
+  color: var(--ink);
+}
+
+.site.folded .site-head {
+  margin-bottom: 0;
+}
+
+.site.folded .grid {
+  display: none;
 }
 
 .site-icon {
@@ -199,6 +403,35 @@ body {
   padding: 0 7px;
 }
 
+/* ลูกตาหลังจำนวนภาพ: ซ่อน/แสดงเว็บนี้ */
+.site-eye {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: color 0.12s, background 0.12s;
+}
+
+.site-eye .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.site-eye:hover {
+  color: var(--ink);
+  background: rgb(var(--fg-rgb) / 0.06);
+}
+
+.site-eye.hidden-site {
+  color: var(--marker-ink);
+  background: var(--marker-soft);
+}
+
 .site-head .when {
   margin-left: auto;
   font-size: 12px;
@@ -220,12 +453,27 @@ body {
   background: var(--paper);
   border: 1px solid var(--line);
   overflow: hidden;
-  transition: border-color 0.12s, box-shadow 0.12s;
+  transition: border-color 0.12s;
 }
 
 .card:hover,
 .card:focus-within {
   border-color: rgb(var(--accent-rgb) / 0.6);
+}
+
+/* เส้นเน้นตอนชี้/เลือก วาดบนชั้นที่อยู่เหนือภาพย่อ
+   (box-shadow inset ของตัวการ์ดถูกภาพย่อทับ มุมมองรายการจึงเห็นกรอบบางลงตรงภาพย่อ) */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: box-shadow 0.12s;
+}
+
+.card:hover::after,
+.card:focus-within::after {
   box-shadow: inset 0 -2px 0 var(--marker);
 }
 
@@ -402,10 +650,6 @@ body {
     padding-right: 16px;
   }
 
-  .filters .hint {
-    width: 100%;
-    margin-left: 0;
-  }
 }
 
 .site-clear {
@@ -489,6 +733,9 @@ body.selecting .card .pick {
 
 .card.selected {
   border-color: var(--marker);
+}
+
+.card.selected::after {
   box-shadow: inset 0 0 0 1px var(--marker);
 }
 
@@ -554,6 +801,21 @@ body.selecting .sites {
 @media (hover: none) {
   .card .pick {
     opacity: 1;
+  }
+}
+
+/* จอแคบ: ข้อมูลในมุมมองรายการลงไปอยู่ใต้ชื่อ */
+@media (max-width: 760px) {
+  .sites.list .card .meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sites.list .card .info {
+    grid-column: 1;
+    grid-row: auto;
+    display: flex;
+    flex-wrap: wrap;
+    margin-top: 4px;
   }
 }
 

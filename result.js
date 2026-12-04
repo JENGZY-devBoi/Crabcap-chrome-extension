@@ -8,6 +8,7 @@ import { hydrateIcons, icon, toast, hostOf, downloadBlob, shortcutKey, shortcutL
 import { t, applyI18n } from './lib/i18n.js';
 import { setupSettingsPopover } from './lib/settings-panel.js';
 import { renameCapture, fileName as captureFileName } from './lib/rename.js';
+import { isHiddenUrl, mask, MASK } from './lib/privacy.js';
 
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
 
@@ -167,10 +168,10 @@ async function showRecord(rec) {
 
   record = rec;
   parts = nextParts;
+  // เปลี่ยนรูป = ซ่อนกลับ (กดแสดงภาพไว้เฉพาะรูปก่อนหน้า)
+  setRevealed(false);
   showTitle();
-  els.url.textContent = record.url;
-  els.url.href = record.url;
-  els.copyUrl.hidden = !record.url;
+  showUrl();
   // หมายเหตุจากตอนแคป (เช่น ขยายพื้นที่เลื่อนในหน้า): แจ้งเป็น popup ครั้งเดียวตอนเปิดรูปนี้ครั้งแรก
   els.notes.hidden = true;
   if (record.notes?.length && !record.notesSeen) {
@@ -1270,9 +1271,13 @@ function libraryItem(rec) {
     b.disabled = true;
     b.setAttribute('aria-current', 'true');
   }
+  const hidden = isHiddenUrl(rec.url);
   const thumb = document.createElement('span');
   thumb.className = 'library-thumb';
-  if (rec.thumb) {
+  if (hidden) {
+    thumb.classList.add('masked');
+    thumb.innerHTML = icon('image');
+  } else if (rec.thumb) {
     const img = document.createElement('img');
     const url = URL.createObjectURL(rec.thumb);
     libraryUrls.push(url);
@@ -1283,11 +1288,11 @@ function libraryItem(rec) {
   }
   const title = document.createElement('span');
   title.className = 'library-title';
-  title.textContent = rec.title || hostOf(rec.url) || t('untitled');
+  title.textContent = mask(rec.title || hostOf(rec.url) || t('untitled'), hidden);
   // favicon ของเว็บอยู่หน้าชื่อ
   const name = document.createElement('span');
   name.className = 'library-name';
-  const fav = favicon(rec.url);
+  const fav = hidden ? null : favicon(rec.url);
   if (fav) name.append(fav);
   name.append(title);
   b.title = current ? title.textContent : `${title.textContent}\n${t('libraryHint')}`;
@@ -1757,10 +1762,50 @@ async function originalBlobs() {
 // record.title = ชื่อที่แสดง, record.pageTitle = ชื่อแท็บเดิมตอนแคป (เก็บไว้ตอนเปลี่ยนชื่อครั้งแรก), record.renamed = ตั้งชื่อเองแล้ว
 
 function showTitle() {
+  if (hiddenNow()) {
+    els.title.textContent = MASK;
+    els.title.title = '';
+    document.title = `${MASK} · CrabCap`;
+    return;
+  }
   els.title.textContent = record.title || t('untitled');
   els.title.title = `${record.title || ''}\n${t('renameHint')}`.trim();
   document.title = `${record.title || hostOf(record.url)} · CrabCap`;
 }
+
+function showUrl() {
+  const hidden = hiddenNow();
+  els.url.textContent = mask(record.url, hidden);
+  if (hidden) els.url.removeAttribute('href');
+  else els.url.href = record.url;
+  els.copyUrl.hidden = hidden || !record.url;
+}
+
+// ---------- ซ่อนรายละเอียด ----------
+// ซ่อนอยู่: ภาพ ชื่อ และลิงก์ไม่แสดง (CSS บังภาพตั้งแต่ก่อนสคริปต์ทำงาน) กด "แสดงภาพนี้" เปิดเฉพาะรูปนี้ชั่วคราว
+// เว็บที่เลือกให้แสดงในหน้าประวัติการแคปจะไม่ถูกบัง (body.revealed = เปิดให้เห็นภาพ)
+let revealed = false;
+function hiddenNow() {
+  return isHiddenUrl(record?.url) && !revealed;
+}
+function setRevealed(on) {
+  revealed = on;
+  document.body.classList.toggle('revealed', !hiddenNow());
+}
+function refreshPrivacy() {
+  if (!record) return;
+  if (!els.title.isContentEditable) showTitle();
+  showUrl();
+  if (!els.library.hidden) renderLibrary();
+}
+document.addEventListener('privacychange', () => {
+  setRevealed(revealed && isHiddenUrl(record?.url));
+  refreshPrivacy();
+});
+document.getElementById('private-reveal').addEventListener('click', () => {
+  setRevealed(true);
+  refreshPrivacy();
+});
 
 function setupRename() {
   els.title.tabIndex = 0;
@@ -1768,7 +1813,7 @@ function setupRename() {
   els.title.setAttribute('aria-label', t('rename'));
   els.title.classList.add('renamable');
   const start = () => {
-    if (els.title.isContentEditable) return;
+    if (els.title.isContentEditable || hiddenNow()) return;
     els.title.textContent = record.title || '';
     els.title.contentEditable = 'plaintext-only';
     els.title.focus();

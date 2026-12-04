@@ -14,15 +14,19 @@ import {
   shortcutKey,
   setTip,
 } from './lib/ui.js';
-import { t, applyI18n } from './lib/i18n.js';
+import { t, applyI18n, locale } from './lib/i18n.js';
 import { setupSettingsPopover } from './lib/settings-panel.js';
 import { renameCapture, fileName } from './lib/rename.js';
 import { renderCapture } from './lib/compose.js';
 import { makeZip } from './lib/zip.js';
+import { isHiddenUrl, isHostHidden, setHostShown, mask } from './lib/privacy.js';
+
+const FOLD_KEY = 'crabcap-history-folded'; // เว็บที่พับเก็บไว้
 
 hydrateIcons();
 applyI18n();
 setupSettingsPopover(document.getElementById('settings-btn'));
+document.addEventListener('privacychange', () => render());
 setTip(document.getElementById('settings-btn'), t('settings'));
 
 function renderTitle() {
@@ -48,6 +52,12 @@ const els = {
   selFiles: document.getElementById('sel-files'),
   selZip: document.getElementById('sel-zip'),
   selDelete: document.getElementById('sel-delete'),
+  viewToggle: document.getElementById('view-toggle'),
+  sort: document.getElementById('sort'),
+  date: document.getElementById('date'),
+  dateBtn: document.getElementById('date-btn'),
+  dateText: document.getElementById('date-text'),
+  dateClear: document.getElementById('date-clear'),
 };
 
 const selected = new Set(); // id ของรูปที่เลือกไว้ดาวน์โหลด
@@ -56,6 +66,9 @@ let busy = false;
 
 let captures = [];
 let mode = '';
+const SORT_KEY = 'crabcap-history-sort';
+let sortOrder = localStorage.getItem(SORT_KEY) === 'old' ? 'old' : 'new'; // new = ล่าสุดก่อน
+let day = ''; // YYYY-MM-DD ที่เลือก ('' = ทุกวัน)
 const urls = new Map(); // id -> object URL ของภาพย่อ
 const MASCOT = '<img class="mascot" src="icons/mascot.svg" alt="" width="104" height="80">';
 
@@ -96,11 +109,20 @@ function thumbUrl(rec) {
 
 function filtered() {
   const q = els.q.value.trim().toLowerCase();
-  return captures.filter((r) => {
+  const list = captures.filter((r) => {
     if (mode && r.mode !== mode) return false;
+    if (day && localDay(r.createdAt) !== day) return false;
     if (!q) return true;
     return `${r.title} ${r.pageTitle || ''} ${r.url}`.toLowerCase().includes(q);
   });
+  // captures เรียงใหม่สุดก่อนอยู่แล้ว
+  return sortOrder === 'old' ? list.reverse() : list;
+}
+
+/** วันที่ตามเวลาเครื่องแบบ YYYY-MM-DD (ตรงกับค่าของ input type=date) */
+function localDay(ts) {
+  const d = new Date(ts);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function render() {
@@ -119,7 +141,7 @@ function render() {
   }
 }
 
-/** จัดกลุ่มตามโดเมน เว็บที่แคปล่าสุดขึ้นก่อน (list เรียงใหม่สุดก่อนอยู่แล้ว) */
+/** จัดกลุ่มตามโดเมน ลำดับกลุ่มและภาพในกลุ่มตาม list (ล่าสุดก่อน หรือเก่าสุดก่อน) */
 function groupBySite(list) {
   const groups = new Map();
   for (const rec of list) {
@@ -133,12 +155,18 @@ function groupBySite(list) {
 function siteSection({ host, items }) {
   const section = document.createElement('section');
   section.className = 'site';
+  const hidden = isHostHidden(hostOf(items[0].url));
+  const key = hostOf(items[0].url) || host;
 
   const head = document.createElement('header');
   head.className = 'site-head';
-  head.append(siteIcon(host, items[0].url));
+  const fold = document.createElement('button');
+  fold.type = 'button';
+  fold.className = 'site-fold';
+  fold.innerHTML = icon('chevron');
+  head.append(fold, siteIcon(host, items[0].url, hidden));
   const name = document.createElement('h2');
-  name.textContent = host;
+  name.textContent = mask(host, hidden);
   const count = document.createElement('span');
   count.className = 'count';
   count.textContent = items.length;
@@ -146,25 +174,77 @@ function siteSection({ host, items }) {
   time.className = 'when';
   time.textContent = relativeTime(items[0].createdAt);
   time.title = fullTime(items[0].createdAt);
-  head.append(name, count, time, clearButton(host, items, section));
+  head.append(name, count, siteEyeButton(hostOf(items[0].url), hidden), time, clearButton(host, items, section, hidden));
 
   const grid = document.createElement('div');
   grid.className = 'grid';
   grid.append(...items.map(card));
 
+  // พับเก็บ/กางเว็บนี้ จำไว้ข้ามการเปิดหน้า
+  const setFolded = (on) => {
+    section.classList.toggle('folded', on);
+    grid.hidden = on;
+    fold.setAttribute('aria-expanded', String(!on));
+    fold.setAttribute('aria-label', t(on ? 'siteExpand' : 'siteCollapse'));
+    setTip(fold, t(on ? 'siteExpand' : 'siteCollapse'));
+  };
+  const toggleFold = () => {
+    const on = !section.classList.contains('folded');
+    setFolded(on);
+    saveFolded(key, on);
+  };
+  // คลิกตรงไหนก็ได้ของหัวกลุ่ม (ยกเว้นปุ่มตาและปุ่มล้าง) = พับ/กาง
+  head.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (btn && btn !== fold) return;
+    toggleFold();
+  });
+  setFolded(foldedSites().includes(key));
+
   section.append(head, grid);
   return section;
 }
 
+function foldedSites() {
+  try {
+    const list = JSON.parse(localStorage.getItem(FOLD_KEY) || '[]');
+    return Array.isArray(list) ? list : [];
+  } catch (_) {
+    return [];
+  }
+}
+function saveFolded(key, on) {
+  const list = foldedSites().filter((k) => k !== key);
+  if (on) list.push(key);
+  try {
+    localStorage.setItem(FOLD_KEY, JSON.stringify(list));
+  } catch (_) {
+    /* ignore */
+  }
+}
+
+/** ปุ่มลูกตาหลังจำนวนภาพ: ซ่อน/แสดงเว็บนี้ (ตาปิด = ซ่อนอยู่) */
+function siteEyeButton(realHost, hidden) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `site-eye${hidden ? ' hidden-site' : ''}`;
+  btn.setAttribute('aria-pressed', String(hidden));
+  btn.setAttribute('aria-label', t(hidden ? 'siteShowTip' : 'siteHideTip'));
+  btn.innerHTML = icon(hidden ? 'eyeOff' : 'eye');
+  setTip(btn, t(hidden ? 'siteShowTip' : 'siteHideTip'));
+  btn.addEventListener('click', () => setHostShown(realHost, hidden));
+  return btn;
+}
+
 /** ปุ่มล้างภาพของเว็บนี้ กดครั้งแรกถามยืนยัน กดซ้ำภายใน 3 วิจึงลบจริง */
-function clearButton(host, items, section) {
+function clearButton(host, items, section, hidden) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'site-clear tip-end';
   const idle = () => {
     btn.classList.remove('confirm');
     btn.innerHTML = `${icon('trash')}<span>${t('clearSite')}</span>`;
-    setTip(btn, t('clearSiteNamed', { host }));
+    setTip(btn, t('clearSiteNamed', { host: mask(host, hidden) }));
   };
   idle();
   let timer;
@@ -179,7 +259,7 @@ function clearButton(host, items, section) {
     btn.disabled = true;
     await removeMany(items, section);
     const key = items.length === 1 ? 'siteClearedOne' : 'siteCleared';
-    toast(t(key, { n: items.length, host }));
+    toast(t(key, { n: items.length, host: mask(host, hidden) }));
   });
   return btn;
 }
@@ -198,9 +278,15 @@ async function removeMany(items, section) {
 }
 
 /** favicon จาก cache ของ Chrome (สิทธิ์ favicon) ถ้าไม่มีใช้ตัวอักษรแรกของโดเมน */
-function siteIcon(host, url) {
+function siteIcon(host, url, hidden) {
   const box = document.createElement('span');
   box.className = 'site-icon';
+  if (hidden) {
+    // ซ่อนรายละเอียด: ใช้ปูแทนโลโก้เว็บ
+    box.classList.add('has-img');
+    box.innerHTML = '<img src="icons/mascot-static.svg" alt="" width="16" height="16">';
+    return box;
+  }
   box.textContent = host.charAt(0).toUpperCase();
   if (chrome.runtime?.id && /^https?:/.test(url)) {
     const img = document.createElement('img');
@@ -229,14 +315,21 @@ function card(rec) {
   el.dataset.id = rec.id;
 
   const href = `result.html#${encodeURIComponent(rec.id)}`;
-  const title = rec.title || hostOf(rec.url) || t('untitled');
+  const hidden = isHiddenUrl(rec.url);
+  const title = mask(rec.title || hostOf(rec.url) || t('untitled'), hidden);
 
   const preview = document.createElement('a');
   preview.className = 'preview';
   preview.href = href;
   preview.setAttribute('aria-label', t('open', { title }));
-  const src = thumbUrl(rec);
-  if (src) preview.style.backgroundImage = `url(${src})`;
+  if (hidden) {
+    // ซ่อนรายละเอียด: ไอคอนรูปภาพแทนภาพย่อจริง
+    preview.classList.add('masked');
+    preview.innerHTML = icon('image');
+  } else {
+    const src = thumbUrl(rec);
+    if (src) preview.style.backgroundImage = `url(${src})`;
+  }
   // กำลังเลือกอยู่: คลิกการ์ด = เลือก/เอาออก แทนการเปิด
   preview.addEventListener('click', (e) => {
     if (!selected.size) return;
@@ -259,12 +352,14 @@ function card(rec) {
   meta.className = 'meta';
   const h2 = document.createElement('h2');
   h2.textContent = title;
-  h2.title = `${title}\n${t('renameDblHint')}`;
-  h2.addEventListener('dblclick', () => startRename(rec, h2));
+  if (!hidden) {
+    h2.title = `${title}\n${t('renameDblHint')}`;
+    h2.addEventListener('dblclick', () => startRename(rec, h2));
+  }
   const host = document.createElement('span');
   host.className = 'host';
-  host.textContent = pathOf(rec.url);
-  host.title = rec.url;
+  host.textContent = mask(pathOf(rec.url), hidden);
+  if (!hidden) host.title = rec.url;
 
   const info = document.createElement('div');
   info.className = 'info';
@@ -279,6 +374,7 @@ function card(rec) {
   info.append(chip, time);
   if (rec.width && rec.height) {
     const size = document.createElement('span');
+    size.className = 'size';
     size.textContent = `${rec.width.toLocaleString()} × ${rec.height.toLocaleString()}`;
     info.append(size);
   }
@@ -328,9 +424,29 @@ function card(rec) {
   ren.innerHTML = icon('rename');
   setTip(ren, t('rename'));
   ren.addEventListener('click', () => startRename(rec, h2));
-  tools.append(ren, dl, del);
+  // ซ่อนรายละเอียด: ไม่มีปุ่มเปลี่ยนชื่อ (ช่องแก้ชื่อจะแสดงชื่อจริง)
+  if (hidden) tools.append(dl, del);
+  else tools.append(ren, dl, del);
 
   el.append(preview, pick, meta, tools);
+
+  // มุมมองรายการ: คลิกพื้นการ์ดตรงไหนก็ได้ (ยกเว้นปุ่ม) = เปิดหน้าแก้ไข หรือเลือก/เอาออกถ้ากำลังเลือกอยู่
+  // คลิกที่ชื่อรอดูก่อนว่าเป็นดับเบิลคลิก (เปลี่ยนชื่อ) หรือไม่
+  let openTimer;
+  el.addEventListener('click', (e) => {
+    if (!els.grid.classList.contains('list')) return;
+    if (e.target.closest('button, a, input, [contenteditable="true"]')) return;
+    if (selected.size) {
+      togglePick(rec.id, e.shiftKey);
+      return;
+    }
+    clearTimeout(openTimer);
+    if (e.detail > 1) return;
+    const newTab = e.metaKey || e.ctrlKey;
+    const go = () => (newTab ? window.open(href, '_blank') : (location.href = href));
+    if (!hidden && h2.contains(e.target)) openTimer = setTimeout(go, 250);
+    else go();
+  });
   return el;
 }
 
@@ -546,8 +662,72 @@ els.filters.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-mode]');
   if (!btn) return;
   mode = btn.dataset.mode;
-  for (const b of els.filters.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b === btn));
+  for (const b of els.filters.querySelectorAll('button[data-mode]')) b.setAttribute('aria-pressed', String(b === btn));
   render();
+});
+
+// ---------- เรียงลำดับ (ล่าสุด / เก่าสุด) และเลือกวันที่ ----------
+function syncWhen() {
+  for (const b of els.sort.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.sort === sortOrder));
+  if (day) {
+    const [y, m, d] = day.split('-').map(Number);
+    els.dateText.textContent = new Date(y, m - 1, d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
+  } else {
+    els.dateText.textContent = t('pickDate');
+  }
+  els.dateBtn.setAttribute('aria-pressed', String(Boolean(day)));
+  els.dateClear.hidden = !day;
+  els.dateClear.setAttribute('aria-label', t('clearDate'));
+  setTip(els.dateClear, t('clearDate'));
+}
+els.sort.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-sort]');
+  if (!btn) return;
+  sortOrder = btn.dataset.sort;
+  localStorage.setItem(SORT_KEY, sortOrder);
+  syncWhen();
+  render();
+});
+els.date.max = localDay(Date.now());
+els.dateBtn.addEventListener('click', () => {
+  els.date.value = day;
+  try {
+    els.date.showPicker();
+  } catch (_) {
+    els.date.focus();
+  }
+});
+els.date.addEventListener('change', () => {
+  day = els.date.value;
+  syncWhen();
+  render();
+});
+els.dateClear.addEventListener('click', () => {
+  day = '';
+  els.date.value = '';
+  syncWhen();
+  render();
+});
+syncWhen();
+document.addEventListener('langchange', syncWhen);
+
+// ---------- มุมมอง: ตาราง / รายการ (จำไว้ในเครื่อง ใช้ครั้งต่อไป) ----------
+const VIEW_KEY = 'crabcap-history-view';
+function setView(view) {
+  const list = view === 'list';
+  els.grid.classList.toggle('list', list);
+  for (const b of els.viewToggle.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  localStorage.setItem(VIEW_KEY, list ? 'list' : 'grid');
+}
+function viewTips() {
+  for (const b of els.viewToggle.querySelectorAll('button')) setTip(b, t(b.dataset.view === 'list' ? 'viewList' : 'viewGrid'));
+}
+setView(localStorage.getItem(VIEW_KEY) || 'grid');
+viewTips();
+document.addEventListener('langchange', viewTips);
+els.viewToggle.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-view]');
+  if (btn) setView(btn.dataset.view);
 });
 
 document.addEventListener('keydown', (e) => {

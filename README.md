@@ -92,7 +92,7 @@ python3 -m http.server 5178      # รันที่โฟลเดอร์ ba
 manifest.json
 background.js             service worker: ควบคุมการแคปทุกโหมด
 lib/page-prep.js          ฟังก์ชันที่ฉีดเข้าหน้าเว็บ: เตรียมหน้า / รอ / คืนสภาพ
-lib/db.js                 เก็บภาพใน IndexedDB (เก็บล่าสุด 30 ภาพ)
+lib/db.js                 เก็บภาพใน IndexedDB (ไม่จำกัดจำนวน)
 lib/thumb.js              สร้างภาพย่อ (ใช้ได้ทั้ง service worker และหน้าเว็บ)
 lib/annotate.js           เครื่องมือโน้ต: วาดด้วย SVG และส่งออกด้วย canvas
 lib/ui.js                 ไอคอน ธีม toast และ helper ที่ใช้ร่วมกัน
