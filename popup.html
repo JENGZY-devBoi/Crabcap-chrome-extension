@@ -10,7 +10,7 @@
 <body>
   <header class="top">
     <img class="mascot" src="icons/mascot.svg" alt="" width="52" height="40">
-    <span class="brand"><span class="wordmark">CrabCap</span><small id="greeting"></small></span>
+    <span class="brand"><span class="wordmark">CrabCap</span></span>
     <button class="btn history-btn" id="history" type="button" data-icon="history"><span data-i18n="allCaptures"></span></button>
   </header>
 
@@ -25,13 +25,13 @@
         <span class="glyph" data-icon="region"></span>
         <span class="text"><strong data-i18n="captureSelectTitle"></strong><small data-i18n="selectDesc"></small></span>
       </button>
-      <button class="mode" data-mode="element" data-command="capture-element" role="listitem">
-        <span class="glyph" data-icon="element"></span>
-        <span class="text"><strong data-i18n="captureElementTitle"></strong><small data-i18n="elementDesc"></small></span>
-      </button>
       <button class="mode" data-mode="visible" data-command="capture-visible" role="listitem">
         <span class="glyph" data-icon="visible"></span>
         <span class="text"><strong data-i18n="captureVisibleTitle"></strong><small data-i18n="visibleDesc"></small></span>
+      </button>
+      <button class="mode more-item" data-mode="element" data-command="capture-element" role="listitem" hidden>
+        <span class="glyph" data-icon="element"></span>
+        <span class="text"><strong data-i18n="captureElementTitle"></strong><small data-i18n="elementDesc"></small></span>
       </button>
       <button class="mode more-item" data-mode="window" role="listitem" hidden>
         <span class="glyph" data-icon="devtools"></span>

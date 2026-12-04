@@ -24,13 +24,6 @@ applyI18n();
 // ภาษา ธีม และการรอก่อนแคป (แผงเดียวกับหน้าอื่น)
 await renderSettings(document.getElementById('settings-body'));
 
-// คำทักใต้ชื่อ
-function renderGreeting() {
-  document.getElementById('greeting').textContent = t('greeting');
-}
-renderGreeting();
-document.addEventListener('langchange', renderGreeting);
-
 const RESTRICTED = /^(chrome|edge|about|devtools|view-source|chrome-extension):|^https:\/\/(chromewebstore\.google\.com|chrome\.google\.com\/webstore|microsoftedge\.microsoft\.com\/addons)/;
 
 const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });

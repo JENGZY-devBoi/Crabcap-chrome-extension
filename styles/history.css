@@ -139,6 +139,12 @@ body {
   stroke-width: 1.4;
 }
 
+/* แถวที่ชี้อยู่ลอยเหนือแถวถัดไป tooltip จะไม่จมใต้แถวล่าง */
+.sites.list .card:hover,
+.sites.list .card:focus-within {
+  z-index: 3;
+}
+
 .sites.list .card .preview.masked .icon {
   width: 24px;
   height: 24px;
@@ -216,6 +222,7 @@ body {
 
 .sites.list .card {
   cursor: pointer;
+  overflow: visible; /* ให้ tooltip ของปุ่มล้นออกนอกแถวได้ */
   grid-template-columns: 128px minmax(0, 1fr) auto;
   grid-template-rows: none;
   align-items: center;
