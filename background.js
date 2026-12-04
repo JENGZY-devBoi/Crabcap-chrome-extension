@@ -1,6 +1,6 @@
 import { saveCapture, pruneCaptures } from './lib/db.js';
 import { getSettings } from './lib/settings.js';
-import { preparePage, settlePage, restorePage, locateMarkedElement } from './lib/page-prep.js';
+import { preparePage, settlePage, restorePage, locateMarkedElement, pageScrolls } from './lib/page-prep.js';
 import { makeThumb } from './lib/thumb.js';
 import { defaultTitle } from './lib/rename.js';
 import { t, loadLang, pick } from './lib/i18n.js';
@@ -19,7 +19,7 @@ const PAGE_MESSAGE_KEYS = [
 ];
 const PROGRESS_LABEL_KEYS = ['progressTitle', 'errorTitle', 'cancelling', 'cancel', 'close', 'batchSavedTitle'];
 
-const SEGMENT_CSS_HEIGHT = 4096; // แคปทีละท่อนเพื่อไม่ให้ชนเพดานขนาดภาพของ GPU
+const SEGMENT_HEIGHT = 4096; // แคปทีละท่อน (หน่วยหลังซูม) เพื่อไม่ให้ชนเพดานขนาดภาพของ GPU
 const MAX_CSS_HEIGHT = 50000;
 const KEEP_CAPTURES = 30;
 
@@ -146,11 +146,13 @@ async function captureElement(tab) {
       func: locateMarkedElement,
     });
     if (!rect || rect.width < 1 || rect.height < 1) throw new Error(t('elementMissing'));
+    // ตำแหน่งที่วัดได้เป็น px ของหน้าเว็บ แต่ clip เป็นหน่วยหลังซูม
+    const zoom = await tabZoom(tabId);
     const shot = await send('Page.captureScreenshot', {
       format: 'png',
       fromSurface: true,
       captureBeyondViewport: true,
-      clip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scale: 1 },
+      clip: { x: rect.x * zoom, y: rect.y * zoom, width: rect.width * zoom, height: rect.height * zoom, scale: 1 },
     });
     return base64ToBlob(shot.data);
   });
@@ -166,6 +168,14 @@ async function captureFull(tab) {
   const tabId = tab.id;
   const settings = await getSettings();
   const notes = [];
+
+  // หน้าที่ไม่มีอะไรให้เลื่อน (เช่น flow editor ที่ลากด้วย transform): ไม่ต้องต่อ debugger หรือแก้หน้าเว็บ แคปส่วนที่เห็นเลย
+  const [{ result: scrolls }] = await chrome.scripting.executeScript({
+    target: { tabId },
+    func: pageScrolls,
+    args: [settings.expandScrollContainer],
+  });
+  if (scrolls === false) return captureStillPage(tab);
 
   await progress.show(tabId, t('stepConnect'), null, { reset: true });
 
@@ -191,17 +201,31 @@ async function captureFull(tab) {
         const width = info.clientWidth;
         let cssHeight = await contentHeight(send);
 
-        // ขยาย viewport ให้สูงเท่าเนื้อหา เนื้อหาอาจยาวขึ้นหลังขยาย จึงวัดซ้ำได้สูงสุด 3 รอบ
+        // ขยาย viewport ให้สูงเท่าเนื้อหา เนื้อหาอาจยาวขึ้นหลังขยาย จึงวัดซ้ำได้สูงสุด 4 รอบ
+        // ขนาดที่ส่งให้ setDeviceMetricsOverride เป็นหน่วยก่อนซูมของ browser แต่ width/ความสูงที่วัดเป็น px ของหน้าเว็บ
+        // หน้าที่ซูม 110% จึงต้องคูณ 1.1 ไม่อย่างนั้นพื้นที่จะแคบและเตี้ยลง 10% แล้วภาพขาดขอบขวาและล่าง
+        let zoom = await tabZoom(tabId);
         let viewportHeight = 0;
-        for (let i = 0; i < 3; i += 1) {
+        for (let i = 0; i < 4; i += 1) {
           viewportHeight = Math.min(cssHeight, MAX_CSS_HEIGHT);
+          const overrideWidth = Math.round(width * zoom);
           await send('Emulation.setDeviceMetricsOverride', {
-            width,
-            height: viewportHeight,
+            width: overrideWidth,
+            height: Math.round(viewportHeight * zoom),
             deviceScaleFactor: 0,
             mobile: false,
           });
           await chrome.scripting.executeScript({ target: { tabId }, func: settlePage, args: [settings.extraDelay] });
+          // ตรวจกับของจริงอีกชั้น: ถ้าความกว้างที่หน้าเว็บเห็นไม่ตรง แปลว่าค่าซูมไม่ตรง ปรับแล้วตั้งใหม่
+          const [{ result: innerWidth }] = await chrome.scripting.executeScript({
+            target: { tabId },
+            func: () => window.innerWidth,
+          });
+          const actualZoom = innerWidth ? overrideWidth / innerWidth : zoom;
+          if (Math.abs(actualZoom - zoom) > 0.01 && i < 3) {
+            zoom = actualZoom;
+            continue;
+          }
           const measured = await contentHeight(send);
           if (measured <= viewportHeight + 1 || viewportHeight >= MAX_CSS_HEIGHT) {
             cssHeight = measured;
@@ -213,16 +237,20 @@ async function captureFull(tab) {
         const captureHeight = Math.min(cssHeight, viewportHeight);
         if (cssHeight > MAX_CSS_HEIGHT) notes.push(t('pageTooLong', { px: MAX_CSS_HEIGHT.toLocaleString() }));
 
-        const total = Math.ceil(captureHeight / SEGMENT_CSS_HEIGHT);
+        // clip ของ captureScreenshot เป็นหน่วยหลังซูม (px ของหน้าเว็บ × ค่าซูม) จึงต้องคูณ zoom ทั้งตำแหน่งและขนาด
+        // ไม่อย่างนั้นหน้าที่ซูม 110% จะขาดขอบขวาและด้านล่าง ภาพที่ได้จึงละเอียดเท่าที่เห็นบนจอ
+        const clipWidth = Math.round(width * zoom);
+        const clipHeight = Math.round(captureHeight * zoom);
+        const total = Math.ceil(clipHeight / SEGMENT_HEIGHT);
         const segments = [];
-        for (let y = 0; y < captureHeight; y += SEGMENT_CSS_HEIGHT) {
+        for (let y = 0; y < clipHeight; y += SEGMENT_HEIGHT) {
           if (total > 1) await setBadge(tabId, `${segments.length + 1}/${total}`, '#5B6877');
-          const h = Math.min(SEGMENT_CSS_HEIGHT, captureHeight - y);
+          const h = Math.min(SEGMENT_HEIGHT, clipHeight - y);
           const shot = await send('Page.captureScreenshot', {
             format: 'png',
             fromSurface: true,
             captureBeyondViewport: false,
-            clip: { x: 0, y, width, height: h, scale: 1 },
+            clip: { x: 0, y, width: clipWidth, height: h, scale: 1 },
           });
           segments.push(await base64ToBlob(shot.data));
         }
@@ -333,6 +361,23 @@ async function withDebugger(tabId, fn) {
     } catch (_) {
       /* แท็บอาจถูกปิดไปแล้ว */
     }
+  }
+}
+
+/** แคปส่วนที่มองเห็นแทนทั้งหน้า สำหรับหน้าที่ไม่มีอะไรให้เลื่อน */
+async function captureStillPage(tab) {
+  const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'png' });
+  const record = makeRecord(tab, 'full', [await dataUrlToBlob(dataUrl)]);
+  record.notes = [t('noteNoScroll')];
+  return record;
+}
+
+/** ค่าซูมของแท็บ (1 = 100%) */
+async function tabZoom(tabId) {
+  try {
+    return (await chrome.tabs.getZoom(tabId)) || 1;
+  } catch (_) {
+    return 1;
   }
 }
 
