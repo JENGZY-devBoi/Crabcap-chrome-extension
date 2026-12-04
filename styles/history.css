@@ -6,7 +6,7 @@ body {
   border-bottom: 2px solid var(--marker) !important;
   position: sticky;
   top: 0;
-  z-index: 2;
+  z-index: 10; /* แผงตั้งค่าที่เปิดจากแถบนี้ต้องอยู่เหนือปุ่ม filter และการ์ด */
   display: flex;
   align-items: center;
   gap: 16px;
@@ -81,6 +81,7 @@ body {
 }
 
 .filters {
+  isolation: isolate; /* z-index ของปุ่มที่เลือกอยู่ใช้เฉพาะในแถบนี้ ไม่ลอยทับแผงตั้งค่า */
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -304,6 +305,7 @@ body {
 
 /* ---------- กลุ่มตามเว็บ ---------- */
 .sites {
+  isolation: isolate; /* แถวที่ชี้อยู่ (z-index) ไม่ลอยทับแถบด้านบนตอนเลื่อนหน้า */
   display: grid;
   gap: 28px;
   padding: 18px 24px 48px;
