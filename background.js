@@ -59,7 +59,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 });
 
 chrome.commands.onCommand.addListener((command, tab) => {
-  const mode = { 'capture-full': 'full', 'capture-visible': 'visible', 'capture-select': 'select' }[command];
+  const mode = { 'capture-full': 'full', 'capture-visible': 'visible', 'capture-select': 'select', 'capture-element': 'element' }[command];
   if (mode && tab) startCapture(mode, tab);
 });
 
@@ -69,14 +69,21 @@ async function startCapture(mode, tab) {
     showError(tab?.id, t('restricted'));
     return;
   }
-  if (mode === 'select') {
+  // select = ลากเลือกพื้นที่, element = คลิกเลือก element (ใช้ overlay ตัวเดียวกัน)
+  if (mode === 'select' || mode === 'element') {
     try {
       await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        func: (html) => {
+        func: (pick, html, text) => {
+          window.__baSelectMode = pick;
           window.__baSelectHint = html;
+          window.__baSelectText = text;
         },
-        args: [t('selectHint')],
+        args: [
+          mode === 'element' ? 'element' : 'region',
+          t(mode === 'element' ? 'elementHint' : 'selectHint'),
+          { adjust: t('selectAdjustHint'), capture: t('selectConfirm'), cancel: t('cancel') },
+        ],
       });
       await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content/select-overlay.js'] });
     } catch (err) {

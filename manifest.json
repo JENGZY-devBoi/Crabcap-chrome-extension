@@ -36,7 +36,11 @@
     },
     "capture-select": {
       "suggested_key": { "default": "Alt+Shift+S" },
-      "description": "Select an area or element"
+      "description": "Select an area"
+    },
+    "capture-element": {
+      "suggested_key": { "default": "Alt+Shift+E" },
+      "description": "Pick an element"
     }
   }
 }
