@@ -14,6 +14,7 @@
     cancelling: 'Cancelling and restoring the page…',
     cancel: 'Cancel',
     close: 'Close',
+    batchSavedTitle: 'Saved',
   };
 
   const api = {
@@ -40,6 +41,17 @@
       parts.runner.style.left = pct;
       parts.cancel.hidden = !cancellable;
       parts.close.hidden = true;
+    },
+
+    saved(message) {
+      mount();
+      clearTimeout(hideTimer);
+      host.dataset.state = 'saved';
+      parts.title.textContent = labels.batchSavedTitle;
+      parts.text.textContent = message;
+      parts.cancel.hidden = true;
+      parts.close.hidden = true;
+      hideTimer = setTimeout(api.remove, 2000);
     },
 
     error(message) {
@@ -115,7 +127,8 @@
           position: relative; height: 10px;
           background: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 8px, transparent 8px 10px);
         }
-        :host([data-state="error"]) .bar { display: none; }
+        :host([data-state="error"]) .bar, :host([data-state="saved"]) .bar { display: none; }
+        :host([data-state="saved"]) .text { margin-bottom: 0; }
         :host([data-state="error"]) .text { margin-bottom: 0; }
         .fill {
           height: 100%; width: 0; transition: width .25s;

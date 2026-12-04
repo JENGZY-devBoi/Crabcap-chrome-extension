@@ -2,6 +2,7 @@ import { renderSettings } from './lib/settings-panel.js';
 import { listCaptures } from './lib/db.js';
 import { hydrateIcons, hostOf, relativeTime } from './lib/ui.js';
 import { t, applyI18n } from './lib/i18n.js';
+import { getBatch, setBatch } from './lib/batch.js';
 
 hydrateIcons();
 applyI18n();
@@ -52,9 +53,39 @@ for (const btn of document.querySelectorAll('.mode')) {
   });
 }
 
+// ---------- แคปหลายรูป ----------
+const batchOn = document.getElementById('batch-on');
+const batchEdit = document.getElementById('batch-edit');
+let batch = await getBatch();
+
+function renderBatch() {
+  const n = batch.ids.length;
+  batchOn.checked = batch.on;
+  document.getElementById('batch-edit-text').textContent = t('batchEdit', { n });
+  batchEdit.hidden = !n;
+}
+renderBatch();
+document.addEventListener('langchange', renderBatch);
+
+batchOn.addEventListener('change', async () => {
+  // ปิดโหมดโดยยังมีรูปค้าง: รูปยังอยู่ในประวัติ กดแก้ไขได้จนกว่าจะเริ่มชุดใหม่
+  batch = { on: batchOn.checked, ids: batchOn.checked ? [] : batch.ids };
+  await setBatch(batch);
+  renderBatch();
+});
+
+// จบชุด: เปิดรูปแรกพร้อมแถบรูปอื่น แล้วแก้ทีละรูป
+batchEdit.addEventListener('click', async () => {
+  const [first] = batch.ids;
+  await setBatch({ on: false, ids: [] });
+  openPage(`result.html#${encodeURIComponent(first)}`, { library: true });
+});
+
 // เปิดหน้าประวัติเป็นแท็บใหม่ (ลิงก์ใน popup เปิดเองไม่ได้)
-function openPage(path) {
-  chrome.tabs.create({ url: chrome.runtime.getURL(path) });
+function openPage(path, { library = false } = {}) {
+  const url = new URL(chrome.runtime.getURL(path));
+  if (library) url.search = '?library';
+  chrome.tabs.create({ url: url.href });
   window.close();
 }
 document.getElementById('history').addEventListener('click', () => openPage('history.html'));

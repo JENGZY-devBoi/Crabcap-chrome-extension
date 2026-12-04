@@ -47,6 +47,7 @@ const els = {
   selClear: document.getElementById('sel-clear'),
   selFiles: document.getElementById('sel-files'),
   selZip: document.getElementById('sel-zip'),
+  selDelete: document.getElementById('sel-delete'),
 };
 
 const selected = new Set(); // id ของรูปที่เลือกไว้ดาวน์โหลด
@@ -425,6 +426,7 @@ function togglePick(id, range = false) {
 
 function clearSelection() {
   selected.clear();
+  resetDeleteButton();
   lastPicked = null;
   syncSelection();
 }
@@ -496,6 +498,46 @@ els.selAll.addEventListener('click', () => {
 });
 els.selClear.addEventListener('click', clearSelection);
 els.selFiles.addEventListener('click', () => downloadSelected(false));
+
+// ลบรูปที่เลือก: กดครั้งแรกถามยืนยัน กดซ้ำภายใน 3 วิจึงลบจริง
+let deleteTimer;
+function resetDeleteButton() {
+  clearTimeout(deleteTimer);
+  els.selDelete.classList.remove('confirm');
+  els.selDelete.innerHTML = `${icon('trash')}<span>${t('delete')}</span>`;
+}
+resetDeleteButton();
+document.addEventListener('langchange', resetDeleteButton);
+els.selDelete.addEventListener('click', async () => {
+  const recs = captures.filter((r) => selected.has(r.id));
+  if (!recs.length || busy) return;
+  if (!els.selDelete.classList.contains('confirm')) {
+    els.selDelete.classList.add('confirm');
+    els.selDelete.innerHTML = `${icon('trash')}<span>${t('clearSiteConfirm', { n: recs.length })}</span>`;
+    deleteTimer = setTimeout(resetDeleteButton, 3000);
+    return;
+  }
+  resetDeleteButton();
+  busy = true;
+  for (const b of els.selectBar.querySelectorAll('button')) b.disabled = true;
+  try {
+    for (const rec of recs) {
+      await deleteCapture(rec.id);
+      const url = urls.get(rec.id);
+      if (url) URL.revokeObjectURL(url);
+      urls.delete(rec.id);
+    }
+    const gone = new Set(recs);
+    captures = captures.filter((r) => !gone.has(r));
+    for (const card of els.grid.querySelectorAll('.card.selected')) card.classList.add('removing');
+    toast(t('deletedN', { n: recs.length }));
+  } finally {
+    busy = false;
+    for (const b of els.selectBar.querySelectorAll('button')) b.disabled = false;
+    clearSelection();
+    setTimeout(render, 150);
+  }
+});
 els.selZip.addEventListener('click', () => downloadSelected(true));
 
 // ---------- ตัวกรองและค้นหา ----------

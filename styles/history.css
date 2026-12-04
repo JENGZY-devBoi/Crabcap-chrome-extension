@@ -536,6 +536,21 @@ body.selecting .sites {
   background: var(--line);
 }
 
+.select-bar .sel-delete {
+  color: var(--danger);
+}
+
+.select-bar .sel-delete:hover:not(:disabled) {
+  background: var(--danger-soft);
+}
+
+.select-bar .sel-delete.confirm,
+.select-bar .sel-delete.confirm:hover:not(:disabled) {
+  color: #fff;
+  background: var(--danger);
+  font-weight: 600;
+}
+
 @media (hover: none) {
   .card .pick {
     opacity: 1;

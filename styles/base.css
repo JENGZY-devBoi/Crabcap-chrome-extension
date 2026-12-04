@@ -306,14 +306,14 @@ img[src*='icons/icon'] {
 }
 
 /* ---------- แผงการตั้งค่า (ใช้ร่วมกันทุกหน้า) ---------- */
-.settings-body .toggle small {
+.toggle small {
   display: block;
   color: var(--ink-soft);
   font-size: 12px;
   line-height: 1.4;
 }
 
-.settings-body .toggle {
+.toggle {
   display: grid;
   grid-template-columns: 1fr 40px;
   gap: 12px;
@@ -322,17 +322,17 @@ img[src*='icons/icon'] {
   cursor: pointer;
 }
 
-.settings-body .toggle > span {
+.toggle > span {
   order: -1;
 }
 
-.settings-body .toggle strong {
+.toggle strong {
   font-weight: 500;
   font-size: 13px;
 }
 
 /* สวิตช์เหลี่ยมแบบพิกเซล */
-.settings-body .toggle input {
+.toggle input {
   appearance: none;
   position: relative;
   width: 40px;
@@ -344,7 +344,7 @@ img[src*='icons/icon'] {
   transition: background 0.15s, border-color 0.15s;
 }
 
-.settings-body .toggle input::after {
+.toggle input::after {
   content: '';
   position: absolute;
   top: 2px;
@@ -358,12 +358,12 @@ img[src*='icons/icon'] {
   transition: transform 0.18s, background 0.15s;
 }
 
-.settings-body .toggle input:checked {
+.toggle input:checked {
   background: rgb(var(--accent-rgb));
   border-color: rgb(var(--accent-deep-rgb));
 }
 
-.settings-body .toggle input:checked::after {
+.toggle input:checked::after {
   transform: translateX(18px);
   background: var(--on-accent);
 }

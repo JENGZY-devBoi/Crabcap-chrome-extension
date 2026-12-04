@@ -21,14 +21,21 @@
         <span class="glyph" data-icon="full"></span>
         <span class="text"><strong data-i18n="captureFullTitle"></strong><small data-i18n="fullDesc"></small></span>
       </button>
-      <button class="mode" data-mode="visible" data-command="capture-visible" role="listitem">
-        <span class="glyph" data-icon="visible"></span>
-        <span class="text"><strong data-i18n="captureVisibleTitle"></strong><small data-i18n="visibleDesc"></small></span>
-      </button>
       <button class="mode" data-mode="select" data-command="capture-select" role="listitem">
         <span class="glyph" data-icon="region"></span>
         <span class="text"><strong data-i18n="captureSelectTitle"></strong><small data-i18n="selectDesc"></small></span>
       </button>
+      <button class="mode" data-mode="visible" data-command="capture-visible" role="listitem">
+        <span class="glyph" data-icon="visible"></span>
+        <span class="text"><strong data-i18n="captureVisibleTitle"></strong><small data-i18n="visibleDesc"></small></span>
+      </button>
+    </div>
+    <div class="batch" id="batch">
+      <label class="toggle">
+        <input type="checkbox" id="batch-on">
+        <span class="batch-label"><span class="batch-icon" data-icon="layers"></span><strong data-i18n="batchTitle"></strong></span>
+      </label>
+      <button class="btn primary" id="batch-edit" type="button" data-icon="rename" hidden><span id="batch-edit-text"></span></button>
     </div>
     <p class="blocked" id="blocked" hidden><img class="mascot" src="icons/mascot.svg" alt="" width="39" height="30"><span data-i18n="blocked"></span></p>
 

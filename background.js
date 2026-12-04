@@ -4,6 +4,7 @@ import { preparePage, settlePage, restorePage, locateMarkedElement } from './lib
 import { makeThumb } from './lib/thumb.js';
 import { defaultTitle } from './lib/rename.js';
 import { t, loadLang, pick } from './lib/i18n.js';
+import { getBatch, setBatch } from './lib/batch.js';
 
 // ข้อความที่ส่งเข้าไปใช้ในหน้าเว็บ (content script / ฟังก์ชันที่ฉีด import ไม่ได้)
 const PAGE_MESSAGE_KEYS = [
@@ -16,7 +17,7 @@ const PAGE_MESSAGE_KEYS = [
   'noteScrollContainer',
   'noteScrollTimeout',
 ];
-const PROGRESS_LABEL_KEYS = ['progressTitle', 'errorTitle', 'cancelling', 'cancel', 'close'];
+const PROGRESS_LABEL_KEYS = ['progressTitle', 'errorTitle', 'cancelling', 'cancel', 'close', 'batchSavedTitle'];
 
 const SEGMENT_CSS_HEIGHT = 4096; // แคปทีละท่อนเพื่อไม่ให้ชนเพดานขนาดภาพของ GPU
 const MAX_CSS_HEIGHT = 50000;
@@ -105,6 +106,8 @@ async function runExclusive(tab, job) {
   busyTabs.add(tab.id);
   await setBadge(tab.id, '…', '#5B6877');
   try {
+    // การ์ด "เก็บแล้ว" ของรูปก่อนหน้าอาจยังค้างอยู่ เอาออกก่อนจะติดไปในภาพ
+    await progress.remove(tab.id);
     const record = await job();
     if (record) await openResult(tab, record);
     await setBadge(tab.id, '');
@@ -286,6 +289,19 @@ const progress = {
       /* ignore */
     }
   },
+  /** แจ้งสั้นๆ ว่าเก็บรูปแล้ว (โหมดแคปหลายรูป) หายเองใน 2 วินาที */
+  async saved(tabId, message) {
+    try {
+      await this.ensure(tabId);
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        func: (m) => window.__baProgress.saved(m),
+        args: [message],
+      });
+    } catch (_) {
+      /* ignore */
+    }
+  },
   async error(tabId, message) {
     try {
       await this.ensure(tabId);
@@ -353,6 +369,15 @@ async function openResult(tab, record) {
     console.warn('[CrabCap] could not build thumbnail', err);
   }
   await saveCapture(record);
+  const batch = await getBatch();
+  if (batch.on) {
+    // โหมดแคปหลายรูป: เก็บไว้ก่อน ไม่เปิดหน้าแก้ไข (ไม่ลบรูปในชุดนี้ทิ้งแม้เกินจำนวนที่เก็บปกติ)
+    batch.ids.push(record.id);
+    await setBatch(batch);
+    await pruneCaptures(Math.max(KEEP_CAPTURES, batch.ids.length));
+    await progress.saved(tab.id, t('batchSavedText', { n: batch.ids.length }));
+    return;
+  }
   await pruneCaptures(KEEP_CAPTURES);
   await chrome.tabs.create({
     url: chrome.runtime.getURL(`result.html#${record.id}`),
@@ -377,7 +402,8 @@ function sleep(ms) {
 async function setBadge(tabId, text, color) {
   if (tabId == null) return;
   try {
-    await chrome.action.setBadgeText({ tabId, text });
+    // ข้อความว่าง = ล้างค่าของแท็บนี้ กลับไปแสดงตัวเลขรวมของโหมดแคปหลายรูป
+    await chrome.action.setBadgeText({ tabId, text: text || null });
     if (color) await chrome.action.setBadgeBackgroundColor({ tabId, color });
   } catch (_) {
     /* แท็บอาจถูกปิด */

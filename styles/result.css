@@ -1626,19 +1626,17 @@ body.switching .canvas {
   object-fit: contain;
 }
 
-/* ขนาดภาพต่อท้ายบรรทัด URL: (ขนาด 2560 × 2338 px) */
-.sub .title-size {
+/* ปุ่มคัดลอกลิงก์ต่อท้าย URL */
+.sub .copy-url {
   flex: none;
-  margin-left: -4px; /* ชิดจุดคั่นเข้ามาหน่อย ให้อ่านเป็นบรรทัดเดียวกับ url */
-  color: var(--ink-soft);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  width: 20px;
+  height: 20px;
+  margin: -2px 0 -2px -6px;
 }
 
-@media (max-width: 600px) {
-  .sub .title-size {
-    display: none;
-  }
+.sub .copy-url svg {
+  width: 14px;
+  height: 14px;
 }
 
 /* ---------- รวมตัวเลือกรูปแบบไว้ในปุ่มเดียวบนจอเล็ก ---------- */

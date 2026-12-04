@@ -131,6 +131,40 @@ main {
   overflow: visible;
 }
 
+/* ---------- แคปหลายรูป ---------- */
+.batch {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 4px 12px 4px 14px;
+  border: 1px solid var(--line);
+  background: var(--glass);
+}
+
+.batch-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.batch-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  color: var(--marker-ink);
+}
+
+.batch-icon .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.batch .btn {
+  justify-content: center;
+  margin-bottom: 8px;
+}
+
 /* ---------- animation ตอนชี้ ----------
    ทุกไอคอน "เด้ง" เข้ามา แล้วแต่ละโหมดขยับตามความหมายของมันครั้งเดียวจบ (ไม่วนซ้ำ)
    ใส่ !important เพื่อให้เล่นได้แม้เปิดลดการเคลื่อนไหวในระบบ (เป็นการขยับเล็กๆ ในไอคอนเท่านั้น) */

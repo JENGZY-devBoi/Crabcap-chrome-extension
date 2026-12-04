@@ -27,7 +27,7 @@ setupSettingsPopover(document.getElementById('settings-btn'));
 const els = {
   title: document.getElementById('title'),
   url: document.getElementById('url'),
-  size: document.getElementById('size'),
+  copyUrl: document.getElementById('copy-url'),
   notes: document.getElementById('notes'),
   canvas: document.getElementById('canvas'),
   copy: document.getElementById('copy'),
@@ -131,6 +131,11 @@ async function init() {
   });
 
   await showRecord(rec);
+  // เปิดจากปุ่ม "แก้ไข N รูป" ของโหมดแคปหลายรูป: เปิดแถบรูปอื่นไว้ให้สลับแก้ทีละรูป
+  if (new URLSearchParams(location.search).has('library')) {
+    history.replaceState(null, '', `${location.pathname}${location.hash}`);
+    await toggleLibrary(true);
+  }
   const pending = sessionStorage.getItem('ba-toast');
   if (pending) {
     sessionStorage.removeItem('ba-toast');
@@ -152,6 +157,7 @@ async function showRecord(rec) {
     outline: annotator.outline,
     border: annotator.border,
     fontSize: annotator.fontSize,
+    stepScale: annotator.stepScale,
   };
   annotator?.destroy();
   annotator = null;
@@ -162,6 +168,7 @@ async function showRecord(rec) {
   showTitle();
   els.url.textContent = record.url;
   els.url.href = record.url;
+  els.copyUrl.hidden = !record.url;
   // หมายเหตุจากตอนแคป (เช่น ขยายพื้นที่เลื่อนในหน้า): แจ้งเป็น popup ครั้งเดียวตอนเปิดรูปนี้ครั้งแรก
   els.notes.hidden = true;
   if (record.notes?.length && !record.notesSeen) {
@@ -207,21 +214,22 @@ function renderParts() {
     els.canvas.append(fig);
   });
 
-  renderSize();
   applyZoom();
 }
 
-function renderSize() {
-  if (!parts.length) return;
-  const totalHeight = parts.reduce((s, p) => s + p.height, 0);
-  els.size.textContent = `· ${parts[0].width} × ${totalHeight}`;
-}
+els.copyUrl.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText(record.url);
+    toast(t('linkCopied'));
+  } catch (err) {
+    toast(t('copyFailed', { msg: err.message }), { error: true });
+  }
+});
 
 // เปลี่ยนภาษาโดยไม่ต้องโหลดหน้าใหม่ (ภาพใหญ่ประกอบใหม่ช้า)
 document.addEventListener('langchange', () => {
   if (!record) return;
   if (!els.title.isContentEditable) showTitle();
-  renderSize();
   applyZoom();
   const pressed = els.tools.querySelector('[aria-pressed="true"]')?.dataset.tool;
   const checked = annotator?.color;
@@ -403,6 +411,9 @@ function setupAnnotations(keep = null) {
     if (coloured) markColor(coloured.color);
     const sized = first(SIZED_TYPES);
     if (sized) annotator.size = sized.size || DEFAULT_SIZE;
+    // เลือกเลขลำดับ: เลขถัดไปใช้ขนาดเดียวกับตัวที่เลือก
+    const stepItem = first(['step']);
+    if (stepItem) annotator.stepScale = stepItem.r ? stepItem.r / annotator.S : null;
     const filled = first(FILLED_TYPES);
     if (filled) annotator.fill = filled.fill || 'none';
     const headed = first(HEAD_TYPES);
@@ -483,9 +494,14 @@ function wireToolbarOnce() {
   document.addEventListener('drop', (e) => {
     if ([...e.dataTransfer.types].includes('Files')) e.preventDefault();
   });
-  // ⌘V ภาพจากคลิปบอร์ด
+  // ⌘V รูปที่คัดลอกจากภาพนี้ หรือภาพจากคลิปบอร์ด
   document.addEventListener('paste', (e) => {
     if (!annotator || cropper || annotator.isEditing()) return;
+    if (isCopiedShapes(e.clipboardData?.getData('text/plain'))) {
+      e.preventDefault();
+      pasteShapes();
+      return;
+    }
     const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
     if (!item) return;
     e.preventDefault();
@@ -1074,6 +1090,7 @@ function openContextMenu(x, y) {
     contextItem('toBack', t('sendBack'), () => annotator.arrange('back')),
     sep(),
     ...(annotator.selected()?.type === 'image' ? [contextItem('crop', t('cropImage'), () => annotator.startImageCrop(annotator.selected().id))] : []),
+    contextItem('copy', t('copyNotes'), copyShapes, '', { key: shortcutLabel('C') }),
     contextItem('duplicate', t('duplicate'), () => annotator.duplicateSelected()),
     contextItem('trash', t('delete'), () => annotator.deleteSelected(), 'danger'),
   );
@@ -1089,7 +1106,7 @@ function openCanvasMenu(x, y) {
   const sep = () => Object.assign(document.createElement('span'), { className: 'ctx-sep' });
   const empty = !annotator.items.length;
   menu.append(
-    contextItem('paste', t('pasteImage'), pasteFromClipboard, '', { key: shortcutLabel('V') }),
+    contextItem('paste', t('paste'), pasteFromClipboard, '', { key: shortcutLabel('V') }),
     contextItem('all', t('selectAllNotes'), () => {
       setTool('select');
       annotator.selectAll();
@@ -1110,10 +1127,17 @@ function openCanvasMenu(x, y) {
   placeMenu(menu, x, y);
 }
 
-/** อ่านภาพจากคลิปบอร์ด (browser อาจถามสิทธิ์ก่อน ถ้าไม่ได้ให้ใช้ ⌘V แทน) */
+/** อ่านรูปที่คัดลอกไว้ หรือภาพจากคลิปบอร์ด (browser อาจถามสิทธิ์ก่อน ถ้าไม่ได้ให้ใช้ ⌘V แทน) */
 async function pasteFromClipboard() {
   try {
     for (const item of await navigator.clipboard.read()) {
+      if (item.types.includes('text/plain')) {
+        const text = await (await item.getType('text/plain')).text();
+        if (isCopiedShapes(text)) {
+          pasteShapes(lastMenuPoint);
+          return;
+        }
+      }
       const type = item.types.find((ty) => ty.startsWith('image/'));
       if (type) {
         await pasteBlob(await item.getType(type), lastMenuPoint);
@@ -1188,6 +1212,7 @@ function renderStaticTips() {
   if (!els.copy.title) setTip(els.copy, t('copy'), 'C');
   setTip(els.download, t('downloadPng'), 'D');
   setTip(els.libraryBtn, t('otherCaptures'));
+  setTip(els.copyUrl, t('copyLink'));
   setTip(els.styleMore, t('styleOptions'));
   if (!els.deleteBtn.classList.contains('confirm')) setTip(els.deleteBtn, t('deleteThis'));
   setTip(els.zoomOut, t('zoomOut'), '−');
@@ -1797,6 +1822,75 @@ async function download(kind = 'edited') {
   }
 }
 
+// ---------- คัดลอก/วางรูปบนภาพ ----------
+// ตัวรูปเก็บในหน่วยความจำ ส่วนคลิปบอร์ดเก็บแค่รหัสอ้างอิง: ถ้าภายหลังคัดลอกอย่างอื่น รหัสหาย ⌘V จะวางของใหม่แทน
+
+let shapeClip = null; // { token, items, assets, pastes }
+
+function isCopiedShapes(text) {
+  return !!shapeClip && text === shapeClip.token;
+}
+
+async function copyShapes() {
+  const copied = annotator?.copySelected();
+  if (!copied) return;
+  const token = `crabcap-notes:${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    await navigator.clipboard.writeText(token);
+    shapeClip = { token, ...copied, pastes: 0 };
+    toast(t('notesCopied', { mod: modKey() }));
+  } catch (err) {
+    toast(t('copyFailed', { msg: err.message }), { error: true });
+  }
+}
+
+/** วางรูปที่คัดลอกไว้: วางที่ at (จากเมนูคลิกขวา) หรือเยื้องจากตัวเดิมทีละขั้นเมื่อกดวางซ้ำ */
+function pasteShapes(at = null) {
+  if (!annotator || cropper || !shapeClip) return;
+  setTool('select');
+  shapeClip.pastes += 1;
+  let { items } = shapeClip;
+  let step = shapeClip.pastes;
+  if (at) {
+    const box = itemsBounds(items);
+    const dx = at.x - (box.x1 + box.x2) / 2;
+    const dy = at.y - (box.y1 + box.y2) / 2;
+    items = items.map((it) => shiftItem(it, dx, dy));
+    step = 0;
+  }
+  annotator.pasteCopied({ items, assets: shapeClip.assets }, step);
+}
+
+function itemsBounds(items) {
+  const xs = [];
+  const ys = [];
+  for (const it of items) {
+    for (const [x, y] of it.points || []) {
+      xs.push(x);
+      ys.push(y);
+    }
+    for (const k of ['1', '2']) {
+      if (`x${k}` in it) {
+        xs.push(it[`x${k}`]);
+        ys.push(it[`y${k}`]);
+      }
+    }
+  }
+  return { x1: Math.min(...xs), y1: Math.min(...ys), x2: Math.max(...xs), y2: Math.max(...ys) };
+}
+
+function shiftItem(it, dx, dy) {
+  const out = structuredClone(it);
+  if (out.points) out.points = out.points.map(([x, y]) => [x + dx, y + dy]);
+  for (const k of ['1', '2']) {
+    if (`x${k}` in out) {
+      out[`x${k}`] += dx;
+      out[`y${k}`] += dy;
+    }
+  }
+  return out;
+}
+
 async function copy() {
   if (parts.length !== 1) return;
   try {
@@ -1892,7 +1986,9 @@ document.addEventListener('keydown', (e) => {
   }
   if (mod && key === 'c' && annotator?.items.length && !window.getSelection()?.toString()) {
     e.preventDefault();
-    copy();
+    // เลือกรูปไว้: คัดลอกรูปนั้น ไม่งั้นคัดลอกทั้งภาพ
+    if (annotator.selectedItems().length) copyShapes();
+    else copy();
     return;
   }
   if (mod && (key === '[' || key === ']') && annotator) {
