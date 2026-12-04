@@ -70,7 +70,7 @@ const SORT_KEY = 'crabcap-history-sort';
 let sortOrder = localStorage.getItem(SORT_KEY) === 'old' ? 'old' : 'new'; // new = ล่าสุดก่อน
 let day = ''; // YYYY-MM-DD ที่เลือก ('' = ทุกวัน)
 const urls = new Map(); // id -> object URL ของภาพย่อ
-const MASCOT = '<img class="mascot" src="icons/mascot.svg" alt="" width="104" height="80">';
+const MASCOT = '<img class="mascot" src="icons/mascot.svg" alt="" width="112" height="80">';
 
 await load();
 

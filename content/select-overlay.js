@@ -20,7 +20,7 @@
       :host { all: initial; }
       .frame {
         position: fixed; pointer-events: none; display: none;
-        border: 2px solid #FF7A3D; border-radius: 2px;
+        border: 2px solid #E5383B; border-radius: 2px;
         box-shadow: 0 0 0 100vmax rgba(16, 24, 33, 0.38);
       }
       .frame.element { border-style: dashed; }
@@ -31,7 +31,7 @@
       }
       .handle {
         position: absolute; width: 8px; height: 8px; display: none;
-        background: #fff; border: 2px solid #FF7A3D; box-sizing: border-box;
+        background: #fff; border: 2px solid #E5383B; box-sizing: border-box;
         transform: translate(-50%, -50%);
       }
       .frame.adjust .handle { display: block; }
@@ -47,8 +47,8 @@
         border: 1px solid #3A4757; background: transparent; color: #F4F6F8;
       }
       .bar button:hover { background: rgba(255,255,255,.08); }
-      .bar button.ok { background: #FF7A3D; border-color: #FF7A3D; color: #1C2733; font-weight: 600; }
-      .bar button.ok:hover { background: #FF8F5C; }
+      .bar button.ok { background: #E5383B; border-color: #E5383B; color: #fff; font-weight: 600; }
+      .bar button.ok:hover { background: #EE5A5C; }
       .hint {
         position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
         background: rgba(28, 39, 51, 0.62); color: #F4F6F8; pointer-events: none;

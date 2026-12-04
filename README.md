@@ -7,7 +7,7 @@
 1. แตกไฟล์ zip
 2. เปิด `chrome://extensions` (หรือ `edge://extensions`) แล้วเปิด **Developer mode**
 3. กด **Load unpacked** แล้วเลือกโฟลเดอร์ `ba-capture`
-4. ปักหมุดไอคอนปูถือกล้องไว้ที่แถบเครื่องมือ
+4. ปักหมุดไอคอนปูไว้ที่แถบเครื่องมือ
 
 ปุ่มลัดเริ่มต้น: `Alt+Shift+F` ทั้งหน้า, `Alt+Shift+V` ส่วนที่มองเห็น, `Alt+Shift+S` เลือกพื้นที่, `Alt+Shift+E` เลือก element
 (เปลี่ยนได้ที่ `chrome://extensions/shortcuts`)

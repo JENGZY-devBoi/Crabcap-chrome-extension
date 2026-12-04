@@ -22,7 +22,7 @@ body {
 
 /* ขยาย 2px ต่อ 1 pixel ของ sprite (26×20) ให้คมพอดี */
 .top .mascot {
-  width: 52px;
+  width: 56px;
   height: 40px;
 }
 

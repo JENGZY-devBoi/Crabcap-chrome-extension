@@ -1,4 +1,4 @@
-"""วาดไอคอน CrabCap: ปูสีแดงส้มถือกล้อง โผล่พาดขอบสีเข้ม สไตล์เดียวกับไอคอน MeowMerge
+"""วาดไอคอน CrabCap: ปูสีแดง (ไม่มีกล้อง) โผล่พาดขอบสีเข้ม สไตล์เดียวกับไอคอน MeowMerge
 
     python3 dev/make-icon.py         เขียน icons/icon{16,32,48,128}.png, icons/app-icon.png,
                                      icons/mascot.svg (มี animation) และ icons/mascot-static.svg
@@ -11,24 +11,17 @@ import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 # ---------- sprite ----------
-COLS, ROWS = 26, 20
-LEDGE_ROW = 16  # แถวที่กล้องวางบนขอบ (ขอบบนของแผ่นสีเข้มในไอคอน)
+COLS, ROWS = 28, 20  # กว้างกว่าตัวปู 2 ช่อง ให้ก้ามห่างจากตา
+LEDGE_ROW = 16  # แถวที่ตัวปูวางบนขอบ (ขอบบนของแผ่นสีเข้มในไอคอน)
 
 COLOURS = {
-    "O": "#4a1208",  # เส้นขอบ
-    "F": "#ff5a36",  # กระดองแดงส้ม
-    "Y": "#ff8f66",  # ไฮไลต์ด้านบน
-    "P": "#d63a1f",  # เงาด้านล่าง
-    "S": "#ffb08f",  # จุดบนกระดอง
+    "O": "#4a0b10",  # เส้นขอบ
+    "F": "#e5383b",  # กระดองแดง (สีเดียวกับสีเน้นของแอป)
+    "Y": "#ff7b7e",  # ไฮไลต์ด้านบน
+    "P": "#b31f2a",  # เงาด้านล่าง
+    "S": "#ffa3a5",  # จุดบนกระดอง
     "W": "#ffffff",  # ตาขาว
     "K": "#14151a",  # ตาดำ
-    "C": "#3b3f4a",  # ตัวกล้อง
-    "D": "#565b68",  # ขอบบนกล้อง
-    "E": "#16171c",  # วงเลนส์
-    "B": "#3d8bff",  # กระจกเลนส์
-    "H": "#ffffff",  # ประกายเลนส์
-    "L": "#fff3b0",  # ไฟแฟลช
-    "A": "#ffd23f",  # ปุ่มชัตเตอร์สีเหลือง (ตัดกับตัวปูสีส้ม)
     "R": "#ff9fb2",  # แก้มแดง
 }
 
@@ -41,27 +34,17 @@ def mirror(cells):
     return {(r, COLS - 1 - c) for r, c in cells}
 
 
-# ตัวปู: กระดองกลม หน้ายิ้มแก้มแดง ก้ามชูสองข้าง (มีร่องก้ามรูปตัว V) ขา 3 คู่ กล้องห้อยสายคล้องคออยู่ที่พุง
-SHELL = rows_to_cells({7: (8, 17), 8: (6, 19), 9: (5, 20), 10: (4, 21), 11: (4, 21), 12: (4, 21), 13: (4, 21), 14: (4, 21), 15: (5, 20)})
-LEFT_LEGS = {(11, 3), (12, 2), (13, 1), (14, 3), (15, 2), (16, 2), (16, 6), (17, 6)}
-LEGS = LEFT_LEGS | mirror(LEFT_LEGS)
-STALKS = {(4, 9), (5, 9), (6, 9), (4, 16), (5, 16), (6, 16)}
-EYES = rows_to_cells({1: (8, 10), 2: (8, 10), 3: (8, 10)}) | rows_to_cells({1: (15, 17), 2: (15, 17), 3: (15, 17)})
-PUPILS = {(2, 9), (3, 9), (2, 16), (3, 16)}
-SHELL_SPOTS = {(8, 7), (8, 18), (7, 12), (7, 13)}
-BLUSH = {(9, 6), (9, 7), (9, 18), (9, 19)}
-SMILE = {(8, 11), (9, 12), (9, 13), (8, 14)}
-
-CAMERA = rows_to_cells({r: (8, 17) for r in range(12, 16)}) | {(11, 14), (11, 15)}
-CAMERA_TOP = {(12, c) for c in range(8, 18)}
-LENS_RING = {(12, 12), (12, 13), (13, 11), (14, 11), (13, 14), (14, 14), (15, 12), (15, 13)}
-LENS_GLASS = {(13, 12), (13, 13), (14, 12), (14, 13)}
-LENS_GLINT = {(13, 12)}
-FLASH_BULB = {(13, 15), (13, 16)}
-SHUTTER = {(11, 14), (11, 15)}
+# ตัวปูครึ่งตัว: กระดองครึ่งวงกลม (ฐานแบนวางบนขอบ) หน้ายิ้มแก้มแดง ก้ามชูสองข้าง (มีร่องก้ามรูปตัว V) ไม่มีขา
+SHELL = rows_to_cells({7: (10, 17), 8: (8, 19), 9: (7, 20), 10: (6, 21), 11: (5, 22), 12: (5, 22), 13: (4, 23), 14: (4, 23), 15: (4, 23)})
+STALKS = {(4, 10), (5, 10), (6, 10), (4, 17), (5, 17), (6, 17)}
+EYES = rows_to_cells({1: (9, 11), 2: (9, 11), 3: (9, 11)}) | rows_to_cells({1: (16, 18), 2: (16, 18), 3: (16, 18)})
+PUPILS = {(2, 10), (3, 10), (2, 17), (3, 17)}
+SHELL_SPOTS = {(8, 8), (8, 19), (7, 13), (7, 14)}
+BLUSH = {(10, 7), (10, 8), (10, 19), (10, 20)}
+SMILE = {(8, 12), (9, 13), (9, 14), (8, 15)}
 
 # ก้ามชูขึ้น ปลายแยกสองแฉก ร่องตรงกลางเป็นเส้นเข้ม (CLAW_GAP) แขนเฉียงลงมาหาตัว
-LEFT_CLAW = rows_to_cells({1: (1, 5), 2: (1, 5), 3: (1, 5), 4: (1, 5), 5: (2, 4), 6: (4, 4), 7: (5, 5)})
+LEFT_CLAW = rows_to_cells({1: (1, 5), 2: (1, 5), 3: (1, 5), 4: (1, 5), 5: (2, 4), 6: (4, 4), 7: (5, 5), 8: (6, 6), 9: (6, 6)})
 CLAW_GAP = {(1, 3), (2, 3)} | mirror({(1, 3), (2, 3)})  # ร่องก้าม (ท่าพักอ้าอยู่ ตอนหนีบจะถูกปิด)
 CLAWS = LEFT_CLAW | mirror(LEFT_CLAW)
 
@@ -91,7 +74,7 @@ def build_grid():
     """ตัวปูท่าพัก (ก้ามชูอ้า) แต่ละช่องเป็นตัวอักษรใน COLOURS หรือ None"""
     grid = [[None] * COLS for _ in range(ROWS)]
 
-    body = SHELL | LEGS
+    body = SHELL
     shade(grid, body)
     paint(grid, SHELL_SPOTS, "S")
     outline(grid, body)
@@ -109,15 +92,6 @@ def build_grid():
 
     paint(grid, BLUSH, "R")
     paint(grid, SMILE, "O")
-
-    paint(grid, CAMERA, "C")
-    paint(grid, CAMERA_TOP, "D")
-    outline(grid, CAMERA)
-    paint(grid, LENS_RING, "E")
-    paint(grid, LENS_GLASS, "B")
-    paint(grid, LENS_GLINT, "H")
-    paint(grid, FLASH_BULB, "L")
-    paint(grid, SHUTTER, "A")
     return grid
 
 
@@ -129,11 +103,11 @@ def rgb(hex_colour):
 SIZE = 1024
 TILE_MARGIN = 100
 TILE_RADIUS = 185
-CELL = 30
+CELL = 28  # 28 ช่อง × 28px พอดีในการ์ด ไม่ชนขอบมน
 TILE_TOP = "#f6f7f8"
 TILE_BOTTOM = "#e1e3e7"
 LEDGE = "#202126"
-SPARKLE = "#ff7a3d"  # สีส้มของแอป
+SPARKLE = "#e5383b"  # สีแดงของแอป
 SPARKLE_CELL = 10
 PLUS_ROWS = ["..P..", "..P..", "PPPPP", "..P..", "..P.."]
 SPARKLE_SPOTS = [(160, 190), (270, 130), (790, 130), (850, 215)]
@@ -238,7 +212,7 @@ def svg_open():
 
 
 def mascot_svg():
-    return svg_open() + grid_rects(build_grid()) + snap_and_blink() + camera_flash() + "</svg>"
+    return svg_open() + grid_rects(build_grid()) + snap_and_blink() + "</svg>"
 
 
 def static_svg():
@@ -247,27 +221,6 @@ def static_svg():
 
 
 # animation ทุกตัวใช้ SMIL ที่ต่อคิวตัวเอง (begin="...;id.end+รอ") ช่วงที่รอจึงไม่มีอะไรทำงาน ไม่เปลืองเครื่อง
-FLASH_EVERY_SECONDS = 30
-FLASH_SECONDS = 0.45
-FIRST_FLASH_SECONDS = 0.4
-
-
-def camera_flash():
-    """แฟลชกล้องสว่างวาบตอนเปิดหน้า แล้วซ้ำทุก 30 วิ"""
-    r, c = min(FLASH_BULB)
-    cx, cy = c + 1, r + 0.5
-    wait = FLASH_EVERY_SECONDS - FLASH_SECONDS
-    return (
-        '<radialGradient id="flashglow"><stop offset="0" stop-color="#ffffff"/>'
-        '<stop offset="0.35" stop-color="#fff6c8" stop-opacity="0.9"/>'
-        '<stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>'
-        f'<circle cx="{cx}" cy="{cy}" r="7" fill="url(#flashglow)" opacity="0" shape-rendering="auto">'
-        f'<animate id="flash" attributeName="opacity" values="0;1;0.6;0" keyTimes="0;0.15;0.4;1" '
-        f'dur="{FLASH_SECONDS}s" begin="{FIRST_FLASH_SECONDS}s;flash.end+{wait:g}s" fill="freeze"/>'
-        "</circle>"
-    )
-
-
 SNAP_EVERY_SECONDS = 15
 FIRST_SNAP_SECONDS = 1.3
 SNAP_FRAME_SECONDS = 0.1
