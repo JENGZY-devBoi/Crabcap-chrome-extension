@@ -2,7 +2,7 @@ import { getCapture, patchCapture, listCaptures, deleteCapture } from './lib/db.
 import { Cropper, cropBlob, shiftAnnotations } from './lib/crop.js';
 import { makeThumb } from './lib/thumb.js';
 import { buildImages } from './lib/compose.js';
-import { Annotator, COLORS, TOOLS, SIZES, FILLS, HEADS, OUTLINES, SHAPES, DASHES, DASH_TYPES, BORDERS, BORDER_TYPES, FONT_SIZES, FONT_TYPES, SIZED_TYPES, FILLED_TYPES, HEAD_TYPES, OUTLINE_TYPES, SHAPE_TYPES, NO_COLOR_TYPES, DEFAULT_SIZE } from './lib/annotate.js';
+import { Annotator, COLORS, TOOLS, SIZES, FILLS, HEADS, OUTLINES, SHAPES, DASHES, DASH_TYPES, BORDERS, BORDER_TYPES, FONT_SIZES, FONT_TYPES, SIZED_TYPES, FILLED_TYPES, STEP_FILL_TYPES, HEAD_TYPES, OUTLINE_TYPES, SHAPE_TYPES, NO_COLOR_TYPES, DEFAULT_SIZE, DEFAULT_STEP_FILL } from './lib/annotate.js';
 import { hydrateIcons, icon, toast, hostOf, downloadBlob, shortcutKey, shortcutLabel, modKey, setTip } from './lib/ui.js';
 import { t, applyI18n } from './lib/i18n.js';
 import { setupSettingsPopover } from './lib/settings-panel.js';
@@ -151,6 +151,7 @@ async function showRecord(rec) {
     color: annotator.color,
     size: annotator.size,
     fill: annotator.fill,
+    stepFill: annotator.stepFill,
     head: annotator.head,
     dash: annotator.dash,
     shape: annotator.shape,
@@ -416,6 +417,8 @@ function setupAnnotations(keep = null) {
     if (stepItem) annotator.stepScale = stepItem.r ? stepItem.r / annotator.S : null;
     const filled = first(FILLED_TYPES);
     if (filled) annotator.fill = filled.fill || 'none';
+    const stepFilled = first(STEP_FILL_TYPES);
+    if (stepFilled) annotator.stepFill = stepFilled.fill || DEFAULT_STEP_FILL;
     const headed = first(HEAD_TYPES);
     if (headed) annotator.head = headed.head || 'triangle';
     const dashed = first(DASH_TYPES);
@@ -1649,9 +1652,20 @@ function renderStyleButtons() {
     label: 'fillStyle',
     options: FILLS,
     preview: (id) => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${FILL_ICON[id]}</svg>`,
-    onPick: (id) => annotator.setFill(id),
+    // กรอบและเลขลำดับเก็บค่าแยกกัน: เปลี่ยนของชนิดที่เลือก/ถืออยู่เท่านั้น
+    onPick: (id) => {
+      const types = styleTypes();
+      if (types.some((type) => FILLED_TYPES.includes(type))) annotator.setFill(id);
+      if (types.some((type) => STEP_FILL_TYPES.includes(type))) annotator.setStepFill(id);
+    },
   });
   markStyle();
+}
+
+/** ชนิดที่ตัวเลือกสไตล์จะมีผล: รูปที่เลือกอยู่ ถ้าไม่มีใช้เครื่องมือที่ถืออยู่ */
+function styleTypes() {
+  const items = annotator.selectedItems();
+  return items.length ? items.map((it) => it.type) : activeTool === 'select' ? [] : [activeTool];
 }
 
 /** ไฮไลต์ตามค่าปัจจุบัน และปิดตัวเลือกที่ใช้กับเครื่องมือ/รูปที่เลือกไม่ได้ */
@@ -1659,7 +1673,7 @@ function markStyle() {
   if (!annotator) return;
   // ถ้ามีรูปที่เลือก ใช้ชนิดของรูปเหล่านั้น ไม่งั้นใช้เครื่องมือที่ถืออยู่
   const items = annotator.selectedItems();
-  const types = items.length ? items.map((it) => it.type) : activeTool === 'select' ? [] : [activeTool];
+  const types = styleTypes();
   const any = (list) => types.some((type) => list.includes(type));
   syncDropdown(els.sizes, annotator.size, !types.length || any(SIZED_TYPES));
   syncDropdown(els.heads, annotator.head, any(HEAD_TYPES));
@@ -1673,7 +1687,7 @@ function markStyle() {
   }
   syncDropdown(els.outlines, annotator.outline, any(OUTLINE_TYPES));
   syncDropdown(els.arrange, null, items.length > 0);
-  syncDropdown(els.fills, annotator.fill, any(FILLED_TYPES));
+  syncDropdown(els.fills, any(FILLED_TYPES) ? annotator.fill : annotator.stepFill, any(FILLED_TYPES) || any(STEP_FILL_TYPES));
   syncDropdown(els.borders, annotator.border, any(BORDER_TYPES));
 }
 
