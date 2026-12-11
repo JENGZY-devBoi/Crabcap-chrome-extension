@@ -89,6 +89,10 @@ async function buildMenus() {
 
 chrome.runtime.onInstalled.addListener(buildMenus);
 chrome.runtime.onStartup.addListener(buildMenus);
+// ติดตั้งครั้งแรกเท่านั้น (อัปเดตเวอร์ชันหรือรีโหลดไม่เปิดซ้ำ)
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === 'install') chrome.tabs.create({ url: chrome.runtime.getURL('welcome.html') });
+});
 // เปลี่ยนภาษาแล้ว ชื่อเมนูเปลี่ยนตาม
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && changes.lang) buildMenus();

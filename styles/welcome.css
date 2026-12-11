@@ -1,0 +1,146 @@
+/* หน้าต้อนรับหลังติดตั้ง */
+body {
+  min-height: 100vh;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-bottom: 2px solid var(--marker);
+}
+
+.top .wordmark {
+  flex: 1;
+  font-size: 16px;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 40px 24px 48px;
+}
+
+.hero {
+  text-align: center;
+}
+
+.hero .mascot {
+  display: block;
+  margin: 0 auto 8px;
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+.hero h1 {
+  margin: 0 0 4px;
+  font-size: 30px;
+}
+
+.hero p {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 40px 0 24px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: rgb(var(--accent-rgb));
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.steps h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.steps p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.how {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 22px;
+  color: var(--ink-soft);
+}
+
+.how svg {
+  width: 44px;
+  height: 44px;
+  fill: var(--ink);
+}
+
+.steps .btn {
+  margin-top: auto;
+  text-decoration: none;
+}
+
+.pin-state {
+  margin-top: auto !important;
+  padding: 6px 10px;
+  border-left: 3px solid var(--line-strong);
+  background: var(--glass-strong);
+}
+
+.pin-state.done {
+  border-left-color: rgb(var(--accent-rgb));
+  color: var(--ink) !important;
+  font-weight: 600;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  width: 100%;
+  margin: 0;
+  align-items: center;
+}
+
+.keys dd {
+  margin: 0;
+  justify-self: end;
+  color: var(--ink-soft);
+}
+
+.local {
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 760px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}
