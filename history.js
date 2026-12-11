@@ -8,6 +8,7 @@ import {
   relativeTime,
   fullTime,
   fileStamp,
+  formatBytes,
   downloadBlob,
   modeLabel,
   MODE_ICON,
@@ -126,6 +127,13 @@ function thumbUrl(rec) {
   return urls.get(rec.id);
 }
 
+/** ขนาดรวมของไฟล์ภาพทุกชิ้นในรายการ (ภาพจริง ภาพย่อ ภาพที่แปะ) */
+function blobBytes(value) {
+  if (value instanceof Blob) return value.size;
+  if (!value || typeof value !== 'object') return 0;
+  return Object.values(value).reduce((n, one) => n + blobBytes(one), 0);
+}
+
 function filtered() {
   const q = els.q.value.trim().toLowerCase();
   const list = captures.filter((r) => {
@@ -140,7 +148,13 @@ function filtered() {
 
 function render() {
   const list = filtered();
-  els.count.textContent = captures.length === 1 ? t('countOne') : t('count', { n: captures.length });
+  const used = captures.reduce((n, rec) => n + blobBytes(rec), 0);
+  // ต่อท้ายชื่อหน้า: (4 รูปภาพ) | <ไอคอน> พื้นที่ที่ใช้งาน 614 KB
+  const images = captures.length === 1 ? t('statImageOne') : t('statImages', { n: captures.length });
+  els.count.innerHTML = used
+    ? `<span>${images}</span><span class="sep" aria-hidden="true">|</span>${icon('storage')}<span class="stat-name">${t('statUsed')}</span><span>${formatBytes(used)}</span>`
+    : `<span>${images}</span>`;
+  els.count.title = used ? t('storageUsed', { size: formatBytes(used) }) : '';
   els.grid.replaceChildren(...groupBySite(list).map(siteSection));
 
   for (const id of [...selected]) if (!captures.some((r) => r.id === id)) selected.delete(id);

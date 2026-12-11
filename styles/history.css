@@ -42,6 +42,35 @@ body {
   padding: 1px 8px;
 }
 
+/* หัวหน้า: ข้อความในวงเล็บต่อท้ายชื่อ ไม่มีกล่องพื้นหลัง */
+#count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+#count .sep {
+  margin: 0 4px;
+  color: var(--ink-faint);
+}
+
+#count .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* จอแคบ: เหลือไอคอนกับขนาด ไม่ให้ชนปุ่มตั้งค่า */
+@media (max-width: 520px) {
+  #count .stat-name {
+    display: none;
+  }
+}
+
 .search {
   display: flex;
   align-items: center;
@@ -288,9 +317,7 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-bottom: 10px;
   margin-bottom: 14px;
-  border-bottom: 1px solid var(--line);
 }
 
 /* พับเก็บ/กางแต่ละเว็บ */
