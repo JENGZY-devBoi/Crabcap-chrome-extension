@@ -412,6 +412,7 @@ body {
   background: rgb(var(--fg-rgb) / 0.04);
   color: var(--ink-soft);
   cursor: pointer;
+  border-radius: var(--radius);
 }
 
 .dd-btn:hover:not(:disabled),
@@ -853,7 +854,12 @@ body.cropping .canvas {
   display: inline-flex;
 }
 
+.split > .btn:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
 .split-more {
+  border-radius: 0 var(--radius) var(--radius) 0;
   padding: 0 9px;
   border-left: 1px solid rgb(0 0 0 / 0.25) !important;
 }
@@ -1456,6 +1462,7 @@ body.switching .canvas {
   height: 30px;
   border: 1px solid var(--line);
   background: rgb(var(--fg-rgb) / 0.04);
+  border-radius: var(--radius);
 }
 
 .toolbar .view-tools .zoom .icon-btn {

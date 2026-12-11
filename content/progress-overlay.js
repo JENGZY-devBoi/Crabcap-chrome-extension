@@ -147,6 +147,7 @@
         button {
           all: unset; cursor: pointer; font-size: 12px; color: #98A0AE;
           padding: 2px 8px; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.04);
+          border-radius: 6px;
         }
         button:hover { background: rgba(229,56,59,.14); border-color: rgba(229,56,59,.5); color: #E5383B; }
         button:focus-visible { outline: 2px solid #E5383B; }

@@ -43,7 +43,7 @@
       }
       .bar.show { display: flex; }
       .bar button {
-        font: inherit; height: 30px; padding: 0 14px; border-radius: 4px; cursor: pointer;
+        font: inherit; height: 30px; padding: 0 14px; border-radius: 6px; cursor: pointer;
         border: 1px solid #3A4757; background: transparent; color: #F4F6F8;
       }
       .bar button:hover { background: rgba(255,255,255,.08); }
