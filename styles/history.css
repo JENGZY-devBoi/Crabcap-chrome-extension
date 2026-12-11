@@ -623,17 +623,132 @@ body {
   margin: 0;
 }
 
+.empty .confused {
+  display: block;
+  position: relative;
+  width: 220px;
+  margin: 0 auto 16px;
+}
+
 .empty .mascot {
   display: block;
-  margin: 0 auto 12px;
   animation: bob 2.4s ease-in-out infinite;
+}
+
+/* ?? เหนือหัว เอียงคนละทาง โยกไม่พร้อมกันให้ดูงง */
+.empty .huh {
+  position: absolute;
+  width: 34px;
+  left: 108px;
+  top: -4px;
+  rotate: -14deg;
+  transform-origin: 50% 100%;
+  animation: crab-huh 1.8s ease-in-out infinite;
+}
+
+.empty .huh ~ .huh {
+  width: 25px;
+  left: 152px;
+  top: 28px;
+  rotate: 22deg;
+  animation-delay: -0.9s;
+}
+
+/* ธีมมืด: ขอบของ ? เป็นสีขาวเหมือนตัวปู (เส้นแรกใน svg คือเส้นขอบ) */
+:root:not([data-theme='light']) .empty .huh path:first-child {
+  stroke: #fff;
+}
+
+@keyframes crab-huh {
+  0%, 100% { translate: 0 0; scale: 1; }
+  45% { translate: 0 -9px; scale: 1.18; }
+  60% { transform: rotate(12deg); }
+  75% { transform: rotate(-10deg); }
 }
 
 .empty strong {
   display: block;
   color: var(--ink);
-  font-size: 15px;
-  margin-bottom: 4px;
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+
+/* ---------- ปูกระจัดกระจายในหน้าว่าง ----------
+   ภาพปูฐานแบน จึงโผล่จากขอบจอด้านไหนก็ได้ด้วยการหมุน ตรงกลางเว้นไว้ให้ข้อความ
+   span คือตำแหน่งและพื้นที่รับเมาส์ซึ่งอยู่นิ่ง ส่วน img ขยับอยู่ข้างใน (ถ้าขยับพื้นที่รับเมาส์ด้วย hover จะกระพริบ)
+   "ลง" ของ img คือฐานปูเสมอ ปูจึงมุดกลับเข้าขอบได้ทุกด้านด้วยค่าเดียวกัน */
+.crab-party {
+  position: fixed;
+  inset: 112px 0 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.35; /* ฝูงปูเป็นฉากหลัง ให้ตัวกลางเด่น */
+}
+
+.crab-party span {
+  position: absolute;
+  width: var(--w);
+  pointer-events: auto;
+}
+
+.crab-party img {
+  display: block;
+  width: 100%;
+  transition: translate 0.18s ease-in;
+  animation: crab-duck 6s ease-in-out var(--delay, 0s) infinite;
+}
+
+/* ชี้แล้วตกใจ มุดหนี */
+.crab-party span:hover img {
+  animation: none;
+  translate: 0 60%;
+}
+
+.crab-1 { --w: 210px; left: 5%; bottom: -6px; rotate: 6deg; }
+.crab-2 { --w: 96px; left: 60%; bottom: -4px; scale: -1 1; --delay: -2s; }
+.crab-3 { --w: 160px; right: 7%; bottom: -18px; scale: -1 1; rotate: 8deg; --delay: -4s; }
+/* ขอบซ้ายขวา: หมุน 90 องศา แล้วเลื่อนให้ฐานชิดขอบพอดี (ความสูง = 0.76 ของความกว้าง) */
+.crab-4 { --w: 170px; left: calc(var(--w) * -0.14); top: 34%; rotate: 90deg; --delay: -1s; }
+.crab-5 { --w: 130px; right: calc(var(--w) * -0.14); top: 22%; rotate: -90deg; --delay: -3s; }
+/* ห้อยหัวจากแถบด้านบน */
+.crab-6 { --w: 120px; left: 22%; top: -4px; rotate: 180deg; --delay: -5s; }
+/* ตัวที่หลุดออกมากลางจอ: ดุ๊กดิ๊ก */
+.crab-7 { --w: 70px; left: 16%; top: 30%; rotate: -24deg; }
+.crab-8 { --w: 84px; right: 17%; top: 52%; rotate: 165deg; }
+.crab-party .crab-7 img { animation: crab-wiggle 1.6s ease-in-out infinite; }
+.crab-party .crab-8 img { animation: crab-wiggle 0.7s ease-in-out infinite; }
+/* ตัวจิ๋วเดินข้ามจอ ชี้แล้วหยุดเดิน */
+.crab-9 { --w: 52px; left: -60px; bottom: 0; animation: crab-walk 18s linear infinite; }
+.crab-9:hover { animation-play-state: paused; }
+.crab-party .crab-9 img { animation: crab-wiggle 0.35s ease-in-out infinite; }
+
+@keyframes crab-duck {
+  0%, 68%, 100% { translate: 0 0; }
+  76%, 88% { translate: 0 60%; }
+}
+
+@keyframes crab-wiggle {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes crab-walk {
+  from { translate: 0 0; }
+  to { translate: calc(100vw + 120px) 0; }
+}
+
+@media (max-width: 900px), (max-height: 620px) {
+  .crab-6,
+  .crab-7,
+  .crab-8 {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crab-9 {
+    left: 40%;
+  }
 }
 
 @media (hover: none) {

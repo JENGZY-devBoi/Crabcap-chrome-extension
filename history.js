@@ -70,7 +70,20 @@ const SORT_KEY = 'crabcap-history-sort';
 let sortOrder = localStorage.getItem(SORT_KEY) === 'old' ? 'old' : 'new'; // new = ล่าสุดก่อน
 let day = ''; // YYYY-MM-DD ที่เลือก ('' = ทุกวัน)
 const urls = new Map(); // id -> object URL ของภาพย่อ
-const MASCOT = '<img class="mascot" src="icons/mascot.svg" alt="" width="112" height="80">';
+// เครื่องหมาย ? วาดแบบเดียวกับปู (แดงขอบดำ) ลอยงงอยู่เหนือหัว
+const HUH = '<svg class="huh" viewBox="0 0 24 38" aria-hidden="true">'
+  + ['#1b1a1a" stroke-width="10', '#df2626" stroke-width="5']
+    .map((pen) => `<path d="M6 12C5 4 19 3 19 11c0 6-7 6-7 13M12 32.5v.1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${pen}"/>`)
+    .join('')
+  + '</svg>';
+const MASCOT = `<span class="confused"><img class="mascot" src="icons/mascot.svg" alt="" width="220" height="168">${HUH}${HUH}</span>`;
+// ปูกระจัดกระจายรอบหน้าว่าง ตำแหน่งและท่าของแต่ละตัวอยู่ใน history.css (.crab-1 ถึง .crab-9)
+// หน้าว่างจริง: ปูถือป้าย No Crabture (ส่วน MASCOT ที่มี ?? ใช้ตอนค้นหาไม่เจอ)
+const NO_CRABTURE = '<span class="confused"><img class="mascot" src="icons/mascot-empty.svg" alt="No Crabture" width="220" height="168"></span>';
+const CRAB_PARTY = `<span class="crab-party" aria-hidden="true">${Array.from(
+  { length: 9 },
+  (_, i) => `<span class="crab-${i + 1}"><img src="icons/mascot.svg" alt="" draggable="false"></span>`,
+).join('')}</span>`;
 
 await load();
 
@@ -135,7 +148,7 @@ function render() {
 
   els.empty.hidden = list.length > 0;
   if (!captures.length) {
-    els.empty.innerHTML = `${MASCOT}<strong>${t('emptyTitle')}</strong>${t('emptyBody')}`;
+    els.empty.innerHTML = `${CRAB_PARTY}${NO_CRABTURE}<strong>${t('emptyTitle')}</strong>${t('emptyBody')}`;
   } else if (!list.length) {
     els.empty.innerHTML = `${MASCOT}<strong>${t('noMatchTitle')}</strong>${t('noMatchBody')}`;
   }

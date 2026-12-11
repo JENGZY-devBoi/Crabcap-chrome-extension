@@ -26,6 +26,7 @@ document.getElementById('cancel').addEventListener('click', () => window.close()
 function showError(text) {
   msg.textContent = text;
   msg.classList.add('error');
+  document.querySelector('main img').src = 'icons/mascot-angry.svg';
   go.hidden = false;
 }
 
@@ -48,6 +49,7 @@ go.addEventListener('click', async () => {
 function pick() {
   go.hidden = true;
   msg.classList.remove('error');
+  document.querySelector('main img').src = 'icons/mascot.svg';
   msg.textContent = t('windowPickBody');
   chrome.desktopCapture.chooseDesktopMedia(['window', 'screen'], (streamId) => {
     if (!streamId) {

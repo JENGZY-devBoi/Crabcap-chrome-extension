@@ -240,14 +240,27 @@ kbd:empty {
   border-left-color: var(--danger);
 }
 
-/* มาสคอตปูพิกเซล */
+/* มาสคอตปู */
 .mascot {
-  image-rendering: pixelated;
   flex: none;
 }
 
-img[src*='icons/icon'] {
-  image-rendering: pixelated;
+/* ธีมมืด: ใช้ปูแบบมีขอบขาว ไม่งั้นเส้นขอบดำกลืนกับพื้น (รวมฝูงปูในหน้าว่าง) */
+:root:not([data-theme='light']) img[src$='icons/mascot.svg'],
+:root:not([data-theme='light']) img[src$='icons/mascot-static.svg'] {
+  content: url('../icons/mascot-dark.svg');
+}
+
+:root:not([data-theme='light']) img[src$='icons/mascot-empty.svg'] {
+  content: url('../icons/mascot-empty-dark.svg');
+}
+
+:root:not([data-theme='light']) img[src$='icons/mascot-angry.svg'] {
+  content: url('../icons/mascot-angry-dark.svg');
+}
+
+:root:not([data-theme='light']) img[src$='icons/mascot-hehe.svg'] {
+  content: url('../icons/mascot-hehe-dark.svg');
 }
 
 .wordmark {

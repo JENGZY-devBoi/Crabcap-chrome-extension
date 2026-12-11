@@ -108,7 +108,7 @@ popup.*                   หน้าต่างเลือกโหมด
 result.*                  หน้าแสดงผล ซูม ใส่โน้ต ดาวน์โหลด คัดลอก
 history.*                 ภาพทั้งหมด ค้นหา กรอง ลบ
 fonts/                    IBM Plex Sans Thai ฝังในตัว (SIL OFL) ประกาศใน styles/fonts.css
-dev/                      หน้า dev preview และสคริปต์สร้างไอคอน/มาสคอต (make-icon.py)
+dev/                      หน้า dev preview และสคริปต์สร้างไอคอน/มาสคอตจากภาพวาด (make-icon-art.py, ส่วน make-icon.py เป็นปูพิกเซลชุดเดิม)
 ```
 
 ## ขั้นต่อไปที่แนะนำ
