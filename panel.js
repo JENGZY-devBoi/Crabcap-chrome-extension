@@ -6,6 +6,7 @@ import { renderCapture, fitForSheets } from './lib/compose.js';
 import { hydrateIcons, icon, toast, hostOf, relativeTime, applyTheme } from './lib/ui.js';
 import { t, applyI18n, setLang } from './lib/i18n.js';
 import { isHiddenUrl, mask } from './lib/privacy.js';
+import { CRAB_PARTY } from './lib/crab-party.js';
 
 const list = document.getElementById('list');
 const empty = document.getElementById('empty');
@@ -177,7 +178,7 @@ function render() {
   document.getElementById('count').textContent = !n ? '' : n === 1 ? t('statImageOne') : t('statImages', { n });
   empty.hidden = captures.length > 0;
   editorBtn.hidden = !n;
-  empty.innerHTML = `<img class="mascot" src="icons/mascot-angry.svg" alt="" width="180" height="137"><strong>${t('panelEmptyTitle')}</strong><span>${t('panelEmptyBody')}</span>`;
+  empty.innerHTML = `${CRAB_PARTY}<img class="mascot" src="icons/mascot-angry.svg" alt="" width="180" height="137"><strong>${t('panelEmptyTitle')}</strong><span>${t('panelEmptyBody')}</span>`;
 }
 
 async function load() {

@@ -261,12 +261,13 @@ main {
   opacity: 0;
   pointer-events: none;
   background: var(--holo-bg);
-  transition: opacity 0.2s;
+  transition: opacity 0.6s; /* ตอนเอาเมาส์ออก จางพร้อมกับลาย */
 }
 
 .mode:hover:not(:disabled)::before,
 .mode:focus-visible::before {
   opacity: 1; /* ทึบ ดวงสีด้านหลังจะได้ไม่ซึมขึ้นมา */
+  transition-duration: 0.2s;
 }
 
 /* ลายจางๆ ลอยช้าๆ ไล่หายไปทางซ้าย แต่ละโหมดมีลายของตัวเอง วิ่งไปทางขวาเหมือนกันหมด
@@ -323,13 +324,15 @@ main {
   mask-size: var(--tile), 100% 100%;
   mask-repeat: repeat, no-repeat;
   mask-composite: intersect;
-  transition: opacity 0.9s ease;
+  transition: opacity 0.6s ease;
+  /* วิ่งตลอดแม้มองไม่เห็น ถ้าเริ่มเฉพาะตอนชี้ ลายจะเด้งกลับจุดเริ่มระหว่างจางออก */
+  animation: holo-pattern 3s linear infinite !important;
 }
 
 .mode:hover:not(:disabled)::after,
 .mode:focus-visible::after {
   opacity: 1;
-  animation: holo-pattern 3s linear infinite !important;
+  transition-duration: 0.9s;
 }
 
 /* บนพื้นสีตอนชี้ ไอคอนใช้สีตัวหนังสือ จะได้ไม่กลืน */

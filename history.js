@@ -18,6 +18,7 @@ import {
 import { t, applyI18n, locale } from './lib/i18n.js';
 import { setupSettingsPopover } from './lib/settings-panel.js';
 import { renameCapture, fileName } from './lib/rename.js';
+import { CRAB_PARTY } from './lib/crab-party.js';
 import { renderCapture } from './lib/compose.js';
 import { makeZip } from './lib/zip.js';
 import { imagesToPdf } from './lib/pdf.js';
@@ -84,13 +85,8 @@ const HUH = '<svg class="huh" viewBox="0 0 24 38" aria-hidden="true">'
     .join('')
   + '</svg>';
 const MASCOT = `<span class="confused"><img class="mascot" src="icons/mascot.svg" alt="" width="320" height="190">${HUH}${HUH}</span>`;
-// ปูกระจัดกระจายรอบหน้าว่าง ตำแหน่งและท่าของแต่ละตัวอยู่ใน history.css (.crab-1 ถึง .crab-9)
 // หน้าว่างจริง: ปูถือป้าย No Crabture (ส่วน MASCOT ที่มี ?? ใช้ตอนค้นหาไม่เจอ)
 const NO_CRABTURE = '<span class="confused"><img class="mascot" src="icons/mascot-empty.svg" alt="No Crabture" width="300" height="229"></span>';
-const CRAB_PARTY = `<span class="crab-party" aria-hidden="true">${Array.from(
-  { length: 9 },
-  (_, i) => `<span class="crab-${i + 1}"><img src="icons/mascot.svg" alt="" draggable="false"></span>`,
-).join('')}</span>`;
 
 await load();
 

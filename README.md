@@ -102,6 +102,7 @@ lib/annotate.js           เครื่องมือโน้ต: วาด�
 lib/ui.js                 ไอคอน ธีม toast และ helper ที่ใช้ร่วมกัน
 lib/boot.js               ใส่ธีมก่อนแสดงผล + จำลอง chrome.* สำหรับ dev preview
 lib/settings.js           ค่าตั้งต้นและการบันทึกการตั้งค่า
+lib/crab-party.js         ฝูงปูในหน้าว่างของประวัติและ Crabtab
 content/select-overlay.js overlay เลือกพื้นที่/element
 content/progress-overlay.js การ์ดความคืบหน้า/ข้อผิดพลาดในหน้าเว็บ
 popup.*                   หน้าต่างเลือกโหมด

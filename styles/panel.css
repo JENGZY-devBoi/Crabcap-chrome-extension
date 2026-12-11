@@ -234,8 +234,14 @@ h1 {
   text-align: center;
 }
 
-.empty img {
+.empty > img {
   margin-bottom: 8px;
+}
+
+/* ตัวกลางกับข้อความอยู่หน้าฝูงปู */
+.empty > :not(.crab-party) {
+  position: relative;
+  z-index: 1;
 }
 
 .empty strong {
@@ -246,3 +252,20 @@ h1 {
 .empty[hidden] {
   display: none;
 }
+
+/* ---------- ฝูงปูจางๆ รอบหน้าว่าง: ย่อและย้ายตำแหน่งให้พอดีกับแผงแคบ ---------- */
+.empty .crab-party {
+  inset: 52px 0 0; /* ใต้หัวแผง */
+}
+
+.empty .crab-party .crab-1 { --w: 150px; left: 3%; }
+/* ด้านล่างเหลือแค่ซ้ายกับขวา: เอาตัวกลาง (2) กับตัวจิ๋วที่เดินข้าม (9) ออก */
+.empty .crab-party .crab-2,
+.empty .crab-party .crab-9 { display: none; }
+.empty .crab-party .crab-3 { --w: 112px; right: -4px; }
+.empty .crab-party .crab-4 { --w: 120px; top: 52%; }
+.empty .crab-party .crab-5 { --w: 100px; top: 40%; }
+/* แผงแคบกว่า 900px เสมอ จึงต้องเปิดตัวที่หน้าประวัติซ่อนไว้บนจอเล็กกลับมา */
+.empty .crab-party .crab-6 { --w: 95px; display: block; left: 12%; }
+.empty .crab-party .crab-7 { --w: 56px; display: block; left: 20%; top: 64%; }
+.empty .crab-party .crab-8 { --w: 64px; display: block; right: 18%; top: 76%; }
