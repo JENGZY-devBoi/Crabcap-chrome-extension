@@ -9,33 +9,32 @@
 </head>
 <body>
   <header class="top">
-    <img class="mascot" src="icons/mascot.svg" alt="" width="56" height="40">
+    <img class="mascot" src="icons/mascot.svg" alt="" width="44" height="26">
     <span class="brand"><span class="wordmark">CrabCap</span></span>
     <button class="btn history-btn" id="history" type="button" data-icon="history"><span data-i18n="allCaptures"></span></button>
   </header>
 
   <main>
-    <h1 class="label" data-i18n="captureThisPage"></h1>
-    <div class="modes" role="list">
+    <div class="modes" role="list" data-i18n-aria="captureThisPage">
       <button class="mode" data-mode="full" data-command="capture-full" role="listitem">
         <span class="glyph" data-icon="full"></span>
-        <span class="text"><strong data-i18n="captureFullTitle"></strong><small data-i18n="fullDesc"></small></span>
+        <span class="text"><strong data-i18n="captureFullTitle"></strong></span>
       </button>
       <button class="mode" data-mode="select" data-command="capture-select" role="listitem">
         <span class="glyph" data-icon="region"></span>
-        <span class="text"><strong data-i18n="captureSelectTitle"></strong><small data-i18n="selectDesc"></small></span>
+        <span class="text"><strong data-i18n="captureSelectTitle"></strong></span>
       </button>
       <button class="mode" data-mode="visible" data-command="capture-visible" role="listitem">
         <span class="glyph" data-icon="visible"></span>
-        <span class="text"><strong data-i18n="captureVisibleTitle"></strong><small data-i18n="visibleDesc"></small></span>
+        <span class="text"><strong data-i18n="captureVisibleTitle"></strong></span>
       </button>
       <button class="mode more-item" data-mode="element" data-command="capture-element" role="listitem" hidden>
         <span class="glyph" data-icon="element"></span>
-        <span class="text"><strong data-i18n="captureElementTitle"></strong><small data-i18n="elementDesc"></small></span>
+        <span class="text"><strong data-i18n="captureElementTitle"></strong></span>
       </button>
       <button class="mode more-item" data-mode="window" role="listitem" hidden>
         <span class="glyph" data-icon="devtools"></span>
-        <span class="text"><strong data-i18n="captureWindowTitle"></strong><small data-i18n="windowDesc"></small></span>
+        <span class="text"><strong data-i18n="captureWindowTitle"></strong></span>
       </button>
       <button class="more-toggle" id="more-toggle" type="button" aria-expanded="false"><span id="more-text"></span><span class="chev" data-icon="chevron"></span></button>
     </div>
@@ -46,7 +45,6 @@
       </label>
       <button class="btn primary" id="batch-edit" type="button" data-icon="rename" hidden><span id="batch-edit-text"></span></button>
     </div>
-    <p class="blocked" id="blocked" hidden><img class="mascot" src="icons/mascot-angry.svg" alt="" width="68" height="52"><span data-i18n="blocked"></span></p>
 
     <details class="settings">
       <summary data-i18n="settings"></summary>

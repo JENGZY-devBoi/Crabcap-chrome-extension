@@ -31,7 +31,6 @@ const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 if (tab?.url && RESTRICTED.test(tab.url)) {
   // แคปหน้าต่างใช้ Screen Capture ไม่ต้องเข้าถึงหน้าเว็บ จึงใช้ได้แม้หน้า chrome://
   for (const btn of document.querySelectorAll('.mode:not([data-mode="window"])')) btn.disabled = true;
-  document.getElementById('blocked').hidden = false;
 }
 
 // แสดงเพิ่มเติม: ตัวเลือกที่ใช้ไม่บ่อย (แคปหน้าต่าง รวม DevTools) ซ่อนไว้ จำว่าเปิดไว้หรือไม่

@@ -122,7 +122,6 @@ body {
 .filters button[aria-pressed='true'] {
   background: var(--marker-soft);
   border-color: rgb(var(--accent-rgb) / 0.5);
-  box-shadow: inset 0 -2px 0 var(--marker);
   color: var(--ink);
   font-weight: 600;
 }
@@ -243,18 +242,17 @@ body {
   padding: 10px 14px;
 }
 
-.sites.list .card .meta h2,
-.sites.list .card .meta .host {
+.sites.list .card .meta h2 {
   grid-column: 1;
 }
 
-/* ข้อมูลเป็นคอลัมน์กว้างคงที่ ทุกแถวจึงตรงกันเหมือนตาราง: โหมด | เวลา | ขนาด | โน้ต
-   (ระบุคอลัมน์ให้แต่ละอย่าง แถวที่ไม่มีขนาดหรือโน้ตจะเว้นช่องไว้ ไม่เลื่อนช่องอื่นมาแทน) */
+/* ข้อมูลเป็นคอลัมน์กว้างคงที่ ทุกแถวจึงตรงกันเหมือนตาราง: โหมด | เวลา | โน้ต
+   (ระบุคอลัมน์ให้แต่ละอย่าง แถวที่ไม่มีโน้ตจะเว้นช่องไว้) */
 .sites.list .card .info {
   grid-column: 2;
-  grid-row: 1 / span 2;
+  grid-row: 1;
   display: grid;
-  grid-template-columns: 124px 132px 112px 64px;
+  grid-template-columns: 124px 132px 64px;
   align-items: center;
   justify-items: start;
   gap: 0 12px;
@@ -276,14 +274,8 @@ body {
   grid-column: 2;
 }
 
-.sites.list .card .info .size {
-  grid-column: 3;
-  justify-self: end;
-  font-variant-numeric: tabular-nums;
-}
-
 .sites.list .card .info .notes {
-  grid-column: 4;
+  grid-column: 3;
 }
 
 .sites.list .card .tools {
@@ -481,11 +473,6 @@ body {
   transition: box-shadow 0.12s;
 }
 
-.card:hover::after,
-.card:focus-within::after {
-  box-shadow: inset 0 -2px 0 var(--marker);
-}
-
 .card .preview {
   display: block;
   aspect-ratio: 4 / 3;
@@ -508,14 +495,6 @@ body {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card .host {
-  font-size: 12px;
-  color: var(--ink-soft);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -626,7 +605,7 @@ body {
 .empty .confused {
   display: block;
   position: relative;
-  width: 220px;
+  width: 320px;
   margin: 0 auto 16px;
 }
 
@@ -638,18 +617,18 @@ body {
 /* ?? เหนือหัว เอียงคนละทาง โยกไม่พร้อมกันให้ดูงง */
 .empty .huh {
   position: absolute;
-  width: 34px;
-  left: 108px;
-  top: -4px;
+  width: 40px;
+  left: 164px;
+  top: -30px;
   rotate: -14deg;
   transform-origin: 50% 100%;
   animation: crab-huh 1.8s ease-in-out infinite;
 }
 
 .empty .huh ~ .huh {
-  width: 25px;
-  left: 152px;
-  top: 28px;
+  width: 30px;
+  left: 220px;
+  top: 4px;
   rotate: 22deg;
   animation-delay: -0.9s;
 }
@@ -704,21 +683,21 @@ body {
   translate: 0 60%;
 }
 
-.crab-1 { --w: 210px; left: 5%; bottom: -6px; rotate: 6deg; }
-.crab-2 { --w: 96px; left: 60%; bottom: -4px; scale: -1 1; --delay: -2s; }
-.crab-3 { --w: 160px; right: 7%; bottom: -18px; scale: -1 1; rotate: 8deg; --delay: -4s; }
+.crab-1 { --w: 260px; left: 5%; bottom: -6px; rotate: 6deg; }
+.crab-2 { --w: 125px; left: 60%; bottom: -4px; scale: -1 1; --delay: -2s; }
+.crab-3 { --w: 200px; right: 7%; bottom: -18px; scale: -1 1; rotate: 8deg; --delay: -4s; }
 /* ขอบซ้ายขวา: หมุน 90 องศา แล้วเลื่อนให้ฐานชิดขอบพอดี (ความสูง = 0.76 ของความกว้าง) */
-.crab-4 { --w: 170px; left: calc(var(--w) * -0.14); top: 34%; rotate: 90deg; --delay: -1s; }
-.crab-5 { --w: 130px; right: calc(var(--w) * -0.14); top: 22%; rotate: -90deg; --delay: -3s; }
+.crab-4 { --w: 215px; left: calc(var(--w) * -0.22); top: 34%; rotate: 90deg; --delay: -1s; }
+.crab-5 { --w: 165px; right: calc(var(--w) * -0.22); top: 22%; rotate: -90deg; --delay: -3s; }
 /* ห้อยหัวจากแถบด้านบน */
-.crab-6 { --w: 120px; left: 22%; top: -4px; rotate: 180deg; --delay: -5s; }
+.crab-6 { --w: 150px; left: 22%; top: -4px; rotate: 180deg; --delay: -5s; }
 /* ตัวที่หลุดออกมากลางจอ: ดุ๊กดิ๊ก */
-.crab-7 { --w: 70px; left: 16%; top: 30%; rotate: -24deg; }
-.crab-8 { --w: 84px; right: 17%; top: 52%; rotate: 165deg; }
+.crab-7 { --w: 90px; left: 16%; top: 30%; rotate: -24deg; }
+.crab-8 { --w: 108px; right: 17%; top: 52%; rotate: 165deg; }
 .crab-party .crab-7 img { animation: crab-wiggle 1.6s ease-in-out infinite; }
 .crab-party .crab-8 img { animation: crab-wiggle 0.7s ease-in-out infinite; }
 /* ตัวจิ๋วเดินข้ามจอ ชี้แล้วหยุดเดิน */
-.crab-9 { --w: 52px; left: -60px; bottom: 0; animation: crab-walk 18s linear infinite; }
+.crab-9 { --w: 70px; left: -80px; bottom: 0; animation: crab-walk 18s linear infinite; }
 .crab-9:hover { animation-play-state: paused; }
 .crab-party .crab-9 img { animation: crab-wiggle 0.35s ease-in-out infinite; }
 

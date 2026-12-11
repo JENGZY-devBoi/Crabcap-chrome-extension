@@ -76,10 +76,10 @@ const HUH = '<svg class="huh" viewBox="0 0 24 38" aria-hidden="true">'
     .map((pen) => `<path d="M6 12C5 4 19 3 19 11c0 6-7 6-7 13M12 32.5v.1" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${pen}"/>`)
     .join('')
   + '</svg>';
-const MASCOT = `<span class="confused"><img class="mascot" src="icons/mascot.svg" alt="" width="220" height="168">${HUH}${HUH}</span>`;
+const MASCOT = `<span class="confused"><img class="mascot" src="icons/mascot.svg" alt="" width="320" height="190">${HUH}${HUH}</span>`;
 // ปูกระจัดกระจายรอบหน้าว่าง ตำแหน่งและท่าของแต่ละตัวอยู่ใน history.css (.crab-1 ถึง .crab-9)
 // หน้าว่างจริง: ปูถือป้าย No Crabture (ส่วน MASCOT ที่มี ?? ใช้ตอนค้นหาไม่เจอ)
-const NO_CRABTURE = '<span class="confused"><img class="mascot" src="icons/mascot-empty.svg" alt="No Crabture" width="220" height="168"></span>';
+const NO_CRABTURE = '<span class="confused"><img class="mascot" src="icons/mascot-empty.svg" alt="No Crabture" width="300" height="229"></span>';
 const CRAB_PARTY = `<span class="crab-party" aria-hidden="true">${Array.from(
   { length: 9 },
   (_, i) => `<span class="crab-${i + 1}"><img src="icons/mascot.svg" alt="" draggable="false"></span>`,
@@ -313,15 +313,6 @@ function siteIcon(host, url, hidden) {
   return box;
 }
 
-function pathOf(url) {
-  try {
-    const u = new URL(url);
-    return `${u.pathname}${u.search}` || '/';
-  } catch (_) {
-    return url;
-  }
-}
-
 function card(rec) {
   const el = document.createElement('article');
   el.className = 'card';
@@ -369,11 +360,6 @@ function card(rec) {
     h2.title = `${title}\n${t('renameDblHint')}`;
     h2.addEventListener('dblclick', () => startRename(rec, h2));
   }
-  const host = document.createElement('span');
-  host.className = 'host';
-  host.textContent = mask(pathOf(rec.url), hidden);
-  if (!hidden) host.title = rec.url;
-
   const info = document.createElement('div');
   info.className = 'info';
   const chip = document.createElement('span');
@@ -385,19 +371,13 @@ function card(rec) {
   time.textContent = relativeTime(rec.createdAt);
   time.title = fullTime(rec.createdAt);
   info.append(chip, time);
-  if (rec.width && rec.height) {
-    const size = document.createElement('span');
-    size.className = 'size';
-    size.textContent = `${rec.width.toLocaleString()} × ${rec.height.toLocaleString()}`;
-    info.append(size);
-  }
   if (rec.annotations?.length) {
     const notes = document.createElement('span');
     notes.className = 'chip notes';
     notes.textContent = t('notesCount', { n: rec.annotations.length });
     info.append(notes);
   }
-  meta.append(h2, host, info);
+  meta.append(h2, info);
 
   const tools = document.createElement('div');
   tools.className = 'tools';
@@ -430,16 +410,18 @@ function card(rec) {
     clearTimeout(confirmTimer);
     await remove(rec, el);
   });
-  const ren = document.createElement('button');
-  ren.type = 'button';
-  ren.className = 'tip-end';
-  ren.setAttribute('aria-label', t('rename'));
-  ren.innerHTML = icon('rename');
-  setTip(ren, t('rename'));
-  ren.addEventListener('click', () => startRename(rec, h2));
-  // ซ่อนรายละเอียด: ไม่มีปุ่มเปลี่ยนชื่อ (ช่องแก้ชื่อจะแสดงชื่อจริง)
-  if (hidden) tools.append(dl, del);
-  else tools.append(ren, dl, del);
+  // ดินสอ = เปิดหน้าแก้ไขภาพ (เปลี่ยนชื่อใช้ดับเบิลคลิกที่ชื่อ)
+  const edit = document.createElement('button');
+  edit.type = 'button';
+  edit.className = 'tip-end';
+  edit.setAttribute('aria-label', `${t('edit')} ${title}`);
+  edit.innerHTML = icon('rename');
+  setTip(edit, t('edit'));
+  edit.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey) window.open(href, '_blank');
+    else location.href = href;
+  });
+  tools.append(edit, dl, del);
 
   el.append(preview, pick, meta, tools);
 

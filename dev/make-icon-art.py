@@ -26,7 +26,9 @@ sources = {name: Image.open(f"dev/mascot-{name}.png").convert("RGBA") for name i
 assert len({im.size for im in sources.values()}) == 1, "ทุกภาพต้องมีขนาดผืนผ้าใบเท่ากัน"
 boxes = [im.getchannel("A").getbbox() for im in sources.values()]
 CROP = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
-art = sources["art"].crop(CROP)
+# ท่าหลักคือโลโก้: ตัดชิดตัวและมีกรอบของตัวเอง ตัวจะใหญ่เต็มช่องที่แสดง
+art = logo = sources["art"].crop(sources["art"].getchannel("A").getbbox())
+MAIN_VIEW = (168, 100, 163, 97)  # viewBox กว้าง สูง และพื้นที่ที่ตัวปูกิน
 
 
 def loops(mask, w, h):
@@ -105,12 +107,13 @@ def hex_of(c):
     return "#%02x%02x%02x" % c
 
 
-def svg(layers, width, border=False, art=art):
+def svg(layers, width, border=False, art=art, view=(VIEW_W, VIEW_H, FIT_W, FIT_H)):
     """border=True คือแบบมีขอบขาวรอบตัว สำหรับพื้นมืด (เส้นขอบดำของภาพจะกลืนกับพื้น)"""
     pad = BORDER if border else 0
-    unit = min(FIT_W / width, FIT_H / (art.height * width / art.width))
-    dx = (VIEW_W - width * unit) / 2
-    dy = VIEW_H - round(art.height * width / art.width) * unit
+    view_w, view_h, fit_w, fit_h = view
+    unit = min(fit_w / width, fit_h / (art.height * width / art.width))
+    dx = (view_w - width * unit) / 2
+    dy = view_h - round(art.height * width / art.width) * unit
 
     def d(shapes):
         return "".join("M" + " ".join(f"{x * unit + dx:.1f} {y * unit + dy:.1f}" for x, y in s) + "Z" for s in shapes)
@@ -118,7 +121,7 @@ def svg(layers, width, border=False, art=art):
     paths = "".join(f'<path fill="{hex_of(colour)}" fill-rule="evenodd" d="{d(shapes)}"/>' for colour, shapes in layers)
     if border:  # เส้นหนาใต้ทุกชั้น จึงโผล่ออกมาแค่ครึ่งนอก
         paths = f'<path fill="none" stroke="#fff" stroke-width="{BORDER * 2}" stroke-linejoin="round" d="{d(layers[0][1])}"/>' + paths
-    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-pad} {-pad} {VIEW_W + pad * 2} {VIEW_H + pad * 2}">{paths}</svg>'
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{-pad} {-pad} {view_w + pad * 2} {view_h + pad * 2}">{paths}</svg>'
 
 
 def toolbar_icon(size):
@@ -127,8 +130,8 @@ def toolbar_icon(size):
     zoom = 8  # วาดใหญ่แล้วย่อ ขอบจะเรียบ
     side = size * zoom
     edge = round(max(1, size / 32) * zoom)
-    scale = (side - edge * 2) / max(art.size)
-    crab = art.resize((round(art.width * scale), round(art.height * scale)), Image.LANCZOS)
+    scale = (side - edge * 2) / max(logo.size)
+    crab = logo.resize((round(logo.width * scale), round(logo.height * scale)), Image.LANCZOS)
     square = Image.new("RGBA", (side, side))
     square.paste(crab, ((side - crab.width) // 2, (side - crab.height) // 2))
     alpha = square.getchannel("A")
@@ -153,7 +156,7 @@ def app_icon():
         t = min(1.0, max(0.0, (y - margin) / (ledge_top - margin)))
         draw.line([(0, y), (size, y)], fill=(round(246 - 21 * t), round(247 - 20 * t), round(248 - 17 * t), 255))
     draw.rectangle([0, ledge_top, size, size], fill=(32, 33, 38, 255))
-    big = art.resize((660, round(art.height * 660 / art.width)), Image.LANCZOS)
+    big = logo.resize((700, round(logo.height * 700 / logo.width)), Image.LANCZOS)
     tile.alpha_composite(big, ((size - big.width) // 2, ledge_top - big.height + 4))
     icon = Image.new("RGBA", (size, size))
     shadow = Image.new("RGBA", (size, size))
@@ -175,19 +178,19 @@ def main():
 
     # ชุดละ 2 ไฟล์: ธรรมดา และมีขอบขาวสำหรับธีมมืด
     layers = trace(*FINE)
-    vector = svg(layers, FINE[0])
+    vector = svg(layers, FINE[0], view=MAIN_VIEW)
     write("mascot.svg", vector)
     write("mascot-static.svg", vector)
-    write("mascot-dark.svg", svg(layers, FINE[0], border=True))
+    write("mascot-dark.svg", svg(layers, FINE[0], border=True, view=MAIN_VIEW))
     for name in EMOTES:
         face = sources[name].crop(CROP)
         layers = trace(*FINE, art=face)
         write(f"mascot-{name}.svg", svg(layers, FINE[0], art=face))
         write(f"mascot-{name}-dark.svg", svg(layers, FINE[0], border=True, art=face))
 
-    # การ์ดความคืบหน้าพื้นมืดเสมอ จึงฝังแบบมีขอบขาว: หัวการ์ด ตัววิ่งบนแถบ และหน้าตอนบันทึกกับตอนพลาด
-    small = svg(trace(*COARSE), COARSE[0], border=True)
-    inline = {"mascot": small, "mini": small}
+    # การ์ดความคืบหน้าพื้นมืดเสมอ จึงฝังแบบมีขอบขาว: ตัวใหญ่ตอนกำลังแคป และหน้าตอนบันทึกกับตอนพลาด
+    small = svg(trace(*COARSE), COARSE[0], border=True, view=MAIN_VIEW)
+    inline = {"mascot": small}
     for cls, name in (("face-saved", "hehe"), ("face-error", "angry")):
         face = sources[name].crop(CROP)
         inline[cls] = svg(trace(*COARSE, art=face), COARSE[0], border=True, art=face)

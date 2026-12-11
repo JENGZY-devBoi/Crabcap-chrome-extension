@@ -1,5 +1,5 @@
 body {
-  width: 352px;
+  width: 300px;
   background:
     radial-gradient(420px 260px at 0% -10%, rgb(var(--accent-rgb) / var(--glow-a)), transparent 70%),
     var(--paper);
@@ -15,15 +15,14 @@ body {
 .top {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 10px 10px 14px;
+  gap: 8px;
+  padding: 8px 10px 8px 12px;
   border-bottom: 2px solid var(--marker);
 }
 
-/* ขยาย 2px ต่อ 1 pixel ของ sprite (26×20) ให้คมพอดี */
 .top .mascot {
-  width: 56px;
-  height: 40px;
+  width: 44px;
+  height: 26px;
 }
 
 .brand {
@@ -34,7 +33,7 @@ body {
 }
 
 .brand .wordmark {
-  font-size: 15px;
+  font-size: 13px;
   color: var(--ink);
 }
 
@@ -61,18 +60,12 @@ main {
   padding: 14px 12px 12px;
 }
 
-.label {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--ink-soft);
-  margin: 0 2px 8px;
-}
-
 /* ---------- โหมด ----------
    รวมเป็นกล่องเดียวแบ่งด้วยเส้นบาง ไฮไลต์เฉพาะตอนชี้หรือกด Tab */
 .modes {
   display: grid;
+  overflow: hidden; /* ไฮไลต์แถวแรกและแถวสุดท้ายตัดตามมุม */
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--glass);
 }
@@ -85,7 +78,7 @@ main {
   gap: 12px;
   width: 100%;
   text-align: left;
-  padding: 11px 12px 11px 14px;
+  padding: 13px 10px 13px 14px;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -135,27 +128,15 @@ main {
   transform: rotate(180deg);
 }
 
-.mode::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--marker);
-  opacity: 0;
-  transition: opacity 0.12s;
-}
-
-.mode:hover,
+.mode:hover:not(:disabled),
 .mode:focus-visible {
-  background: var(--marker-soft);
+  background: rgb(var(--fg-rgb) / 0.06);
   outline: none;
 }
 
-.mode:hover::before,
-.mode:focus-visible::before {
-  opacity: 1;
+/* ใช้แป้นพิมพ์: เพิ่มกรอบเทาให้รู้ว่าอยู่แถวไหน */
+.mode:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--line-strong);
 }
 
 .mode:disabled {
@@ -191,6 +172,7 @@ main {
   padding: 4px 12px 4px 14px;
   border: 1px solid var(--line);
   background: var(--glass);
+  border-radius: var(--radius);
 }
 
 .batch-label {
@@ -215,6 +197,22 @@ main {
 .batch .btn {
   justify-content: center;
   margin-bottom: 8px;
+}
+
+/* มุมมนใน popup: สวิตช์ ปุ่มภาษา/ธีม และช่องตัวเลข
+   (ตัวกรอบ popup เองเป็นของ browser แต่งจาก CSS ไม่ได้) */
+.toggle input,
+.toggle input::after {
+  border-radius: var(--radius);
+}
+
+.settings-body .seg {
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.settings-body .number input {
+  border-radius: var(--radius);
 }
 
 /* ---------- animation ตอนชี้ ----------
@@ -328,28 +326,8 @@ main {
 .text strong {
   display: block;
   font-weight: 600;
-  font-size: 14px;
-}
-
-.text small {
-  display: block;
-  color: var(--ink-soft);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.blocked {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 10px 0 0;
-  padding: 10px 12px;
-  border: 1px solid rgb(248 113 113 / 0.3);
-  border-left: 3px solid var(--danger);
-  background: var(--danger-soft);
-  color: var(--ink);
-  font-size: 12px;
-  line-height: 1.45;
+  font-size: 15px;
+  text-wrap: balance;
 }
 
 /* ---------- การตั้งค่า ---------- */
