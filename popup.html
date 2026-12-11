@@ -36,20 +36,22 @@
         <span class="glyph" data-icon="devtools"></span>
         <span class="text"><strong data-i18n="captureWindowTitle"></strong></span>
       </button>
-      <button class="more-toggle" id="more-toggle" type="button" aria-expanded="false"><span id="more-text"></span><span class="chev" data-icon="chevron"></span></button>
-    </div>
-    <div class="batch" id="batch">
-      <label class="toggle">
-        <input type="checkbox" id="batch-on">
-        <span class="batch-label"><span class="batch-icon" data-icon="layers"></span><strong data-i18n="batchTitle"></strong></span>
-      </label>
-      <button class="btn primary" id="batch-edit" type="button" data-icon="rename" hidden><span id="batch-edit-text"></span></button>
     </div>
 
-    <details class="settings">
-      <summary data-i18n="settings"></summary>
+    <!-- แถวเดียวรวมของที่ใช้นานๆ ที: โหมดเพิ่มเติม แคปหลายรูป ตั้งค่า -->
+    <div class="foot">
+      <button class="chip" id="more-toggle" type="button" aria-expanded="false"><span id="more-text"></span><span class="chev" data-icon="chevron"></span></button>
+      <label class="chip batch">
+        <input type="checkbox" id="batch-on">
+        <span class="batch-icon" data-icon="layers"></span><span data-i18n="batchTitle"></span>
+      </label>
+      <button class="chip gear" id="settings-btn" type="button" aria-expanded="false" aria-controls="settings" data-i18n-aria="settings" data-icon="gear"></button>
+    </div>
+    <button class="btn primary batch-edit" id="batch-edit" type="button" data-icon="rename" hidden><span id="batch-edit-text"></span></button>
+
+    <div class="settings" id="settings" hidden>
       <div id="settings-body"></div>
-    </details>
+    </div>
   </main>
   <script type="module" src="popup.js"></script>
 </body>

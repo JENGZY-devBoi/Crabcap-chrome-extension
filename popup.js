@@ -73,6 +73,13 @@ for (const btn of document.querySelectorAll('.mode')) {
   });
 }
 
+const settingsBtn = document.getElementById('settings-btn');
+settingsBtn.addEventListener('click', () => {
+  const panel = document.getElementById('settings');
+  panel.hidden = !panel.hidden;
+  settingsBtn.setAttribute('aria-expanded', String(!panel.hidden));
+});
+
 // ---------- แคปหลายรูป ----------
 const batchOn = document.getElementById('batch-on');
 const batchEdit = document.getElementById('batch-edit');
