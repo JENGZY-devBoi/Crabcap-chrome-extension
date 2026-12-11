@@ -53,6 +53,10 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
     case 'selection':
       if (sender.tab) handleSelection(msg, sender.tab);
       break;
+    case 'saved':
+      // จากหน้าต่างแคปจอ ซึ่งปิดตัวเองทันที ให้แจ้งบนแท็บแทน
+      loadLang().then(() => progress.saved(msg.tabId, t('savedText')));
+      break;
     default:
       break;
   }
@@ -485,6 +489,11 @@ async function openResult(tab, record) {
     batch.ids.push(record.id);
     await setBatch(batch);
     await progress.saved(tab.id, t('batchSavedText', { n: batch.ids.length }));
+    return;
+  }
+  // ปิด "แคปแล้วเปิดหน้าแก้ไข": อยู่หน้าเดิม แจ้งว่าเก็บแล้ว
+  if (!(await getSettings()).openEditor) {
+    await progress.saved(tab.id, t('savedText'));
     return;
   }
   await chrome.tabs.create({

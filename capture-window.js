@@ -10,6 +10,7 @@ import { saveCapture } from './lib/db.js';
 import { makeThumb } from './lib/thumb.js';
 import { defaultTitle } from './lib/rename.js';
 import { getBatch, setBatch } from './lib/batch.js';
+import { getSettings } from './lib/settings.js';
 
 hydrateIcons();
 applyI18n();
@@ -118,6 +119,8 @@ async function grab(streamId) {
     // โหมดแคปหลายรูป: เก็บไว้ก่อน ไม่เปิดหน้าแก้ไข
     batch.ids.push(record.id);
     await setBatch(batch);
+  } else if (!(await getSettings()).openEditor) {
+    if (tab) await chrome.runtime.sendMessage({ type: 'saved', tabId: tab.id }).catch(() => {});
   } else {
     await chrome.tabs.create({
       url: chrome.runtime.getURL(`result.html#${record.id}`),

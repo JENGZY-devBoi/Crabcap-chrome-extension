@@ -1,7 +1,7 @@
 // แผงด้านข้าง (Side Panel): กดรูปจากประวัติเพื่อคัดลอก แล้วผู้ใช้วางเองในหน้าที่เปิดอยู่
 // เช่น Google Sheets / Docs / Slides (extension สั่งวางแทนผู้ใช้ไม่ได้)
 
-import { listCaptures, onCapturesChanged } from './lib/db.js';
+import { listCaptures, deleteCapture, onCapturesChanged } from './lib/db.js';
 import { renderCapture, fitForSheets } from './lib/compose.js';
 import { hydrateIcons, icon, toast, hostOf, relativeTime, applyTheme } from './lib/ui.js';
 import { t, applyI18n, setLang } from './lib/i18n.js';
@@ -65,6 +65,54 @@ async function copy(rec, card) {
   }
 }
 
+// ลบจากการ์ด: กดครั้งแรกถามยืนยัน กดซ้ำจึงลบ ไม่กดภายใน 3 วินาทีกลับเป็นเดิม
+function trashButton(rec, title) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'del';
+  let timer;
+  const idle = () => {
+    clearTimeout(timer);
+    b.classList.remove('confirm');
+    b.innerHTML = icon('trash');
+    b.title = t('delete');
+    b.setAttribute('aria-label', `${t('delete')}: ${title}`);
+  };
+  idle();
+  b.addEventListener('click', async () => {
+    if (!b.classList.contains('confirm')) {
+      b.classList.add('confirm');
+      b.textContent = t('deleteConfirm');
+      b.removeAttribute('title');
+      b.setAttribute('aria-label', `${t('deleteConfirm')} ${title}`);
+      timer = setTimeout(idle, 3000);
+      return;
+    }
+    clearTimeout(timer);
+    b.disabled = true;
+    try {
+      await deleteCapture(rec.id); // รายการโหลดใหม่เองผ่าน onCapturesChanged
+      toast(t('deleted'));
+    } catch (err) {
+      b.disabled = false;
+      idle();
+      toast(err.message, { error: true });
+    }
+  });
+  return b;
+}
+
+/** ไอคอนเว็บจากแคชของ Chrome (สิทธิ์ favicon) */
+function favicon(url) {
+  if (!chrome.runtime?.id || !/^https?:/.test(url || '')) return null;
+  const img = document.createElement('img');
+  img.className = 'fav';
+  img.alt = '';
+  img.src = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`);
+  img.addEventListener('error', () => img.remove());
+  return img;
+}
+
 function item(rec) {
   const hidden = isHiddenUrl(rec.url);
   const title = mask(rec.title || hostOf(rec.url) || t('untitled'), hidden);
@@ -88,10 +136,13 @@ function item(rec) {
   } else {
     art.innerHTML = icon('image');
   }
-  // ชื่อรูปโผล่ตอนชี้ ยาวเกินตัดด้วย …
+  // ชื่อรูปโผล่ตอนชี้ (ไอคอนเว็บนำหน้า) ยาวเกินตัดด้วย …
   const name = document.createElement('span');
   name.className = 'name';
-  name.textContent = title;
+  const text = document.createElement('span');
+  text.textContent = title;
+  const fav = hidden ? null : favicon(rec.url); // เว็บที่ซ่อนอยู่ ไอคอนก็บอกได้ว่าเว็บอะไร
+  name.append(...(fav ? [fav, text] : [text]));
   art.append(name);
   const done = document.createElement('span');
   done.className = 'done';
@@ -111,8 +162,12 @@ function item(rec) {
   pencil.innerHTML = icon('rename');
   pencil.addEventListener('click', () => (location.href = `result.html?panel#${encodeURIComponent(rec.id)}`));
 
+  const actions = document.createElement('span');
+  actions.className = 'acts';
+  actions.append(pencil, trashButton(rec, title));
+
   const li = document.createElement('li');
-  li.append(card, pencil);
+  li.append(card, actions);
   return li;
 }
 
@@ -132,6 +187,11 @@ async function load() {
     if (ids.has(id)) continue;
     URL.revokeObjectURL(url);
     urls.delete(id);
+  }
+  for (const [id, hit] of edited) {
+    if (ids.has(id)) continue;
+    URL.revokeObjectURL(hit.url);
+    edited.delete(id);
   }
   render();
 }

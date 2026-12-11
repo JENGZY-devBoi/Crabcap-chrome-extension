@@ -486,6 +486,7 @@ function startRename(rec, h2) {
       }
     }
     h2.textContent = shown();
+    h2.scrollLeft = 0; // เลื่อนกลับต้นชื่อหลังพิมพ์ชื่อยาว
     h2.title = `${shown()}\n${t('renameDblHint')}`;
   };
   const onKey = (e) => {

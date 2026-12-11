@@ -35,7 +35,7 @@ None of it is uploaded anywhere. You can delete any capture in History at any ti
 | `debugger` | Taking a full-page capture in one image. It is attached only during the capture and detached right after |
 | `storage`, `unlimitedStorage` | Keeping your captures and settings on your computer, with no limit on how many |
 | `clipboardWrite` | Copying a capture to the clipboard when you click Copy or a picture in the side panel |
-| `favicon` | Showing each site's icon in History |
+| `favicon` | Showing each site's icon in History and Crabtab |
 | `contextMenus` | Adding CrabCap to the right-click menu |
 | `sidePanel` | Showing your captures beside the page so you can copy and paste them, only when you open the panel |
 | `desktopCapture` (optional) | Capturing a whole browser window, only when you choose "Capture window or screen" |

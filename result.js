@@ -1784,6 +1784,8 @@ function showTitle() {
     return;
   }
   els.title.textContent = record.title || t('untitled');
+  // พิมพ์ชื่อยาวกล่องจะเลื่อนตามเคอร์เซอร์ ต้องเลื่อนกลับ ไม่งั้นชื่อดูเหมือนหายไป
+  els.title.scrollLeft = 0;
   els.title.title = `${record.title || ''}\n${t('renameHint')}`.trim();
   document.title = `${record.title || hostOf(record.url)} · CrabCap`;
 }
