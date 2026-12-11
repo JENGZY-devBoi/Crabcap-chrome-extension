@@ -449,7 +449,6 @@ body {
   padding: 4px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-top: 2px solid var(--marker);
   box-shadow: var(--shadow-lg);
 }
 
@@ -870,7 +869,29 @@ body.cropping .canvas {
   left: auto;
   right: 0;
   transform: none;
-  min-width: 200px;
+  min-width: 240px;
+}
+
+/* ชนิดไฟล์เรียงเป็นแถวเดียวต่อกลุ่ม */
+.dl-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 4px 10px 8px;
+}
+
+.dl-row .download-item {
+  justify-content: center;
+  padding: 7px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dl-row .download-item:hover {
+  border-color: rgb(var(--accent-rgb) / 0.5);
+  color: var(--marker-ink);
 }
 
 /* หัวกลุ่มในเมนูดาวน์โหลด: ชื่อแบบ (ที่แก้ไขแล้ว / ต้นฉบับ) และคำอธิบายสั้นต่อท้าย */
@@ -897,38 +918,6 @@ body.cropping .canvas {
   height: 1px;
   margin: 4px 0;
   background: var(--line);
-}
-
-.download-item {
-  align-items: center;
-  padding: 5px 10px;
-}
-
-/* ไอคอนหน้าชนิดไฟล์ (รูปภาพ = PNG, เอกสาร = PDF) */
-.download-item .item-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border: 1px solid var(--line);
-  background: rgb(var(--fg-rgb) / 0.04);
-  color: var(--ink-soft);
-}
-
-.download-item .item-icon .icon {
-  width: 16px;
-  height: 16px;
-}
-
-.download-item:hover .item-icon {
-  border-color: rgb(var(--accent-rgb) / 0.5);
-  color: var(--marker-ink);
-}
-
-.download-item strong {
-  font-size: 13px;
-  font-weight: 600;
 }
 
 /* ขอบพื้นที่เบลอ (แสดงเฉพาะบนจอ ไม่ติดไปกับภาพที่ส่งออก) */
@@ -1067,7 +1056,6 @@ body.cropping .canvas {
   padding: 6px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-top: 2px solid var(--marker);
   box-shadow: var(--shadow-lg);
 }
 
@@ -1746,7 +1734,6 @@ body.switching .canvas {
     transform: translateX(calc(-50% + var(--shift, 0px)));
     background: var(--paper);
     border: 1px solid var(--line);
-    border-top: 2px solid var(--marker);
     box-shadow: var(--shadow-lg);
   }
 

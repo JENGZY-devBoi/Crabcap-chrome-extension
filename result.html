@@ -22,20 +22,20 @@
         <button class="btn primary split-more" id="download-more" type="button" disabled aria-haspopup="menu" aria-expanded="false" data-i18n-aria="downloadOptions"><span class="dd-caret" aria-hidden="true"></span></button>
         <div class="dd-menu split-menu" id="download-menu" role="menu" hidden>
           <p class="dl-group"><strong data-i18n="downloadEdited"></strong><small data-i18n="downloadEditedDesc"></small></p>
-          <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited" data-format="png">
-            <span class="item-icon" data-icon="image" aria-hidden="true"></span><strong>PNG</strong>
-          </button>
-          <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited" data-format="pdf">
-            <span class="item-icon" data-icon="pdf" aria-hidden="true"></span><strong>PDF</strong>
-          </button>
+          <div class="dl-row" role="group">
+            <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited" data-format="png">PNG</button>
+            <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited" data-format="jpg">JPG</button>
+            <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited" data-format="webp">WebP</button>
+            <button class="dd-item download-item" type="button" role="menuitem" data-kind="edited" data-format="pdf">PDF</button>
+          </div>
           <span class="dl-sep" aria-hidden="true"></span>
           <p class="dl-group"><strong data-i18n="downloadOriginal"></strong><small data-i18n="downloadOriginalDesc"></small></p>
-          <button class="dd-item download-item" type="button" role="menuitem" data-kind="original" data-format="png">
-            <span class="item-icon" data-icon="image" aria-hidden="true"></span><strong>PNG</strong>
-          </button>
-          <button class="dd-item download-item" type="button" role="menuitem" data-kind="original" data-format="pdf">
-            <span class="item-icon" data-icon="pdf" aria-hidden="true"></span><strong>PDF</strong>
-          </button>
+          <div class="dl-row" role="group">
+            <button class="dd-item download-item" type="button" role="menuitem" data-kind="original" data-format="png">PNG</button>
+            <button class="dd-item download-item" type="button" role="menuitem" data-kind="original" data-format="jpg">JPG</button>
+            <button class="dd-item download-item" type="button" role="menuitem" data-kind="original" data-format="webp">WebP</button>
+            <button class="dd-item download-item" type="button" role="menuitem" data-kind="original" data-format="pdf">PDF</button>
+          </div>
         </div>
       </div>
       <span class="divider" aria-hidden="true"></span>

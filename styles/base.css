@@ -532,7 +532,6 @@ kbd:empty {
   padding: 12px 14px 10px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-top: 2px solid var(--marker);
   box-shadow: var(--shadow-lg);
   text-align: left;
 }

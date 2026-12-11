@@ -8,6 +8,7 @@ import { hydrateIcons, icon, toast, hostOf, downloadBlob, shortcutKey, shortcutL
 import { t, applyI18n } from './lib/i18n.js';
 import { setupSettingsPopover } from './lib/settings-panel.js';
 import { renameCapture, fileName as captureFileName } from './lib/rename.js';
+import { convertImages } from './lib/convert.js';
 import { isHiddenUrl, mask, MASK } from './lib/privacy.js';
 
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3];
@@ -1840,14 +1841,14 @@ function setupRename() {
   );
 }
 
-function fileName(index, count, tag = '') {
+function fileName(index, count, tag = '', ext = 'png') {
   const suffix = count > 1 ? `_part${index + 1}` : '';
-  return `${captureFileName(record, `${tag}${suffix}`)}.png`;
+  return `${captureFileName(record, `${tag}${suffix}`)}.${ext}`;
 }
 
 /**
  * kind: 'edited' = รวมครอปและโน้ต (ค่าเริ่มต้น), 'original' = ภาพที่แคปมา
- * format: 'png' = ไฟล์ภาพ (ภาพยาวที่แบ่งไว้ได้หลายไฟล์), 'pdf' = PDF ไฟล์เดียว
+ * format: 'png' | 'jpg' | 'webp' = ไฟล์ภาพ (ภาพยาวที่แบ่งไว้ได้หลายไฟล์), 'pdf' = PDF ไฟล์เดียว
  */
 async function download(kind = 'edited', format = 'png') {
   if (els.download.disabled) return;
@@ -1860,8 +1861,9 @@ async function download(kind = 'edited', format = 'png') {
       toast(t('downloaded'));
       return;
     }
-    blobs.forEach((b, i) => downloadBlob(b, fileName(i, blobs.length, original ? '_original' : '')));
-    toast(blobs.length > 1 ? t('downloadedFiles', { n: blobs.length }) : t('downloaded'));
+    const files = await convertImages(blobs, format);
+    files.forEach((b, i) => downloadBlob(b, fileName(i, files.length, original ? '_original' : '', format)));
+    toast(files.length > 1 ? t('downloadedFiles', { n: files.length }) : t('downloaded'));
   } catch (err) {
     toast(t('downloadFailed', { msg: err.message }), { error: true });
   }
