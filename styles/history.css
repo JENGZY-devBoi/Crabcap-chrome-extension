@@ -181,19 +181,6 @@ body {
   display: inline-flex;
 }
 
-/* input จริงซ่อนไว้ใต้ปุ่ม ให้ปฏิทินเปิดตรงตำแหน่งปุ่ม */
-.filters .date-pick input {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .filters .date-pick .date-clear {
   margin-left: -1px;
   padding: 4px 7px;
@@ -851,14 +838,34 @@ body.selecting .sites {
   z-index: 20;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   max-width: calc(100% - 32px);
-  padding: 8px 10px 8px 16px;
+  padding: 8px;
   transform: translateX(-50%);
   background: var(--raised);
   border: 1px solid var(--line);
-  border-top: 2px solid var(--marker);
   box-shadow: var(--shadow-lg);
+}
+
+.select-bar .sel-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ปุ่มดาวน์โหลด + ลูกศรเลือกรูปแบบ */
+.select-bar .sel-split {
+  display: flex;
+  gap: 1px;
+}
+
+.select-bar .sel-split > .btn:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.select-bar .sel-split > .sel-more {
+  padding-inline: 8px;
+  border-radius: 0 var(--radius) var(--radius) 0;
 }
 
 .select-bar[hidden] {
@@ -866,9 +873,9 @@ body.selecting .sites {
 }
 
 .select-bar .sel-count {
-  margin-right: 8px;
-  font-size: 13px;
-  font-weight: 600;
+  margin: 0 6px 0 8px;
+  font-size: 17px;
+  font-weight: 700;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
@@ -916,14 +923,479 @@ body.selecting .sites {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 780px) {
   .select-bar {
     flex-wrap: wrap;
     justify-content: center;
+    width: calc(100% - 32px); /* ไม่งั้นกว้างได้แค่ครึ่งจอจาก left: 50% */
+  }
+
+  /* ปุ่มตกบรรทัดแล้ว ไม่ต้องมีเส้นคั่น */
+  .select-bar .sel-divider {
+    display: none;
   }
 }
 
 /* แถบเลือกอยู่ด้านล่าง: ยกข้อความแจ้งเตือนขึ้นไปเหนือแถบ */
 body.selecting .toast {
   bottom: 84px;
+}
+
+/* ---------- เมนูลอย (ดาวน์โหลด, เลือกเลขหน้า) ---------- */
+.pop-menu {
+  position: fixed;
+  inset: auto;
+  min-width: 140px;
+  max-height: 260px;
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+
+.pop-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font: 500 13px var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.pop-menu button:hover,
+.pop-menu button:focus-visible {
+  background: rgb(var(--fg-rgb) / 0.08);
+  outline: none;
+}
+
+.pop-menu .icon {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-soft);
+}
+
+.pop-menu button[aria-checked] {
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pop-menu button[aria-checked='true'] {
+  background: var(--marker-soft);
+  color: var(--marker-ink);
+  font-weight: 600;
+}
+
+.pop-menu button[aria-checked] .icon {
+  width: 14px;
+  height: 14px;
+  color: inherit;
+  visibility: hidden;
+}
+
+.pop-menu button[aria-checked='true'] .icon {
+  visibility: visible;
+}
+
+/* ---------- ปฏิทินเลือกวัน ---------- */
+.cal-pop {
+  position: fixed;
+  inset: auto;
+  width: 272px;
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+
+.cal-pop button {
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
+  font: 500 13px var(--font);
+  cursor: pointer;
+}
+
+.cal-pop button:hover:not(:disabled) {
+  background: rgb(var(--fg-rgb) / 0.08);
+}
+
+.cal-pop button:disabled {
+  color: var(--ink-faint);
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.cal-title {
+  display: flex;
+  gap: 2px;
+}
+
+.cal-pop .cal-title button {
+  padding: 6px 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* หน้าเลือกปี: ช่วงปีเป็นแค่หัวข้อ กดไม่ได้ */
+.cal-pop .cal-title button:disabled {
+  color: var(--ink);
+  opacity: 1;
+}
+
+.cal-pop [hidden] {
+  display: none;
+}
+
+/* ตารางเลือกเดือน/ปี สูงเท่าตารางวัน ปฏิทินจึงไม่กระโดด */
+.cal-picks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  height: 238px;
+}
+
+.cal-pop .cal-picks button[aria-pressed='true'] {
+  background: var(--marker);
+  color: #fff;
+  font-weight: 700;
+}
+
+.cal-pop .cal-nav {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+.cal-nav .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.cal-nav.prev .icon {
+  transform: rotate(90deg);
+}
+
+.cal-nav.next .icon {
+  transform: rotate(-90deg);
+}
+
+.cal-week,
+.cal-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-week span {
+  padding: 4px 0;
+  color: var(--ink-faint);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cal-pop .cal-days button {
+  position: relative;
+  height: 34px;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-pop .cal-days button.other {
+  color: var(--ink-faint);
+}
+
+.cal-pop .cal-days button.today {
+  box-shadow: inset 0 0 0 1px var(--marker);
+}
+
+/* จุดบอกว่าวันนั้นมีภาพ */
+.cal-days button.has::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  background: var(--marker);
+}
+
+.cal-pop .cal-days button[aria-pressed='true'] {
+  background: var(--marker);
+  color: #fff;
+  font-weight: 700;
+}
+
+.cal-days button[aria-pressed='true']::after {
+  background: #fff;
+}
+
+.cal-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.cal-pop .cal-foot button {
+  padding: 6px 8px;
+  color: var(--marker-ink);
+  font-weight: 600;
+}
+
+/* ---------- หน้าต่างจัดหน้า PDF ---------- */
+.pdf-dialog {
+  width: min(1040px, calc(100vw - 32px));
+  height: calc(100vh - 48px);
+  max-height: none;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+
+.pdf-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pdf-dialog::backdrop {
+  background: rgb(9 10 14 / 0.6);
+}
+
+.pdf-dialog h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.pdf-dialog .hint {
+  margin: -8px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.pdf-dialog .body {
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  min-height: 0;
+}
+
+.pdf-dialog ol {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* แถบรูปย่อด้านซ้าย */
+.pdf-dialog .thumbs {
+  flex: none;
+  gap: 4px;
+  width: 168px;
+}
+
+.pdf-dialog .thumbs li {
+  position: relative;
+  flex: none;
+  padding: 4px 6px;
+}
+
+.pdf-dialog .thumbs button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink-soft);
+  font: 600 12px var(--font);
+  cursor: grab;
+}
+
+.pdf-dialog .thumbs button:hover {
+  background: rgb(var(--fg-rgb) / 0.06);
+}
+
+.pdf-dialog .thumbs button[aria-current='true'] {
+  background: var(--marker-soft);
+  color: var(--marker-ink);
+}
+
+.pdf-dialog .thumbs .frame {
+  display: grid;
+  place-items: center;
+  height: 90px;
+  overflow: hidden;
+  background: var(--sunken);
+}
+
+.pdf-dialog .thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.pdf-dialog .thumbs li.dragging {
+  opacity: 0.4;
+}
+
+/* เส้นบอกตำแหน่งที่จะวาง */
+.pdf-dialog .thumbs li.drop-before::before,
+.pdf-dialog .thumbs li.drop-after::after {
+  content: '';
+  position: absolute;
+  right: 6px;
+  left: 6px;
+  height: 3px;
+  background: var(--marker);
+}
+
+.pdf-dialog .thumbs li.drop-before::before {
+  top: -3px;
+}
+
+.pdf-dialog .thumbs li.drop-after::after {
+  bottom: -3px;
+}
+
+/* หน้าใหญ่ เรียงลงมาแนวตั้งเหมือนหน้ากระดาษ */
+.pdf-dialog .pages {
+  flex: 1;
+  gap: 16px;
+  min-width: 0;
+  padding-right: 4px;
+}
+
+.pdf-dialog .pages li {
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+}
+
+.pdf-dialog .head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px;
+  background: var(--raised);
+}
+
+.pdf-dialog .page-pick {
+  flex: none;
+}
+
+.pdf-dialog .page-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--sunken);
+  color: var(--ink);
+  font: 600 13px var(--font);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.pdf-dialog .page-btn .icon {
+  width: 14px;
+  height: 14px;
+  color: var(--ink-soft);
+}
+
+.pdf-dialog .page-btn:hover {
+  background: var(--paper);
+}
+
+.pdf-dialog .remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.pdf-dialog .remove:hover {
+  background: var(--sunken);
+  color: var(--danger);
+}
+
+.pdf-dialog .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pdf-dialog .art {
+  max-height: min(56vh, 520px);
+  overflow-y: auto;
+  text-align: center;
+  color: var(--ink-faint);
+}
+
+.pdf-dialog .art img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.pdf-dialog .art > .icon {
+  width: 32px;
+  height: 32px;
+  margin: 32px 0;
+}
+
+.pdf-dialog .actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .pdf-dialog .thumbs {
+    width: 96px;
+  }
+
+  .pdf-dialog .thumbs .frame {
+    height: 56px;
+  }
 }

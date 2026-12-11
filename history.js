@@ -19,6 +19,9 @@ import { setupSettingsPopover } from './lib/settings-panel.js';
 import { renameCapture, fileName } from './lib/rename.js';
 import { renderCapture } from './lib/compose.js';
 import { makeZip } from './lib/zip.js';
+import { imagesToPdf } from './lib/pdf.js';
+import { askPdfOrder } from './lib/pdf-dialog.js';
+import { setupCalendar, localDay } from './lib/calendar.js';
 import { isHiddenUrl, isHostHidden, setHostShown, mask } from './lib/privacy.js';
 
 const FOLD_KEY = 'crabcap-history-folded'; // เว็บที่พับเก็บไว้
@@ -51,10 +54,13 @@ const els = {
   selClear: document.getElementById('sel-clear'),
   selFiles: document.getElementById('sel-files'),
   selZip: document.getElementById('sel-zip'),
+  selPdf: document.getElementById('sel-pdf'),
+  selImages: document.getElementById('sel-images'),
+  selMore: document.getElementById('sel-more'),
+  selMenu: document.getElementById('sel-menu'),
   selDelete: document.getElementById('sel-delete'),
   viewToggle: document.getElementById('view-toggle'),
   sort: document.getElementById('sort'),
-  date: document.getElementById('date'),
   dateBtn: document.getElementById('date-btn'),
   dateText: document.getElementById('date-text'),
   dateClear: document.getElementById('date-clear'),
@@ -130,12 +136,6 @@ function filtered() {
   });
   // captures เรียงใหม่สุดก่อนอยู่แล้ว
   return sortOrder === 'old' ? list.reverse() : list;
-}
-
-/** วันที่ตามเวลาเครื่องแบบ YYYY-MM-DD (ตรงกับค่าของ input type=date) */
-function localDay(ts) {
-  const d = new Date(ts);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
 function render() {
@@ -603,6 +603,53 @@ async function downloadSelected(asZip) {
   }
 }
 
+/** รวมรูปที่เลือกเป็น PDF ไฟล์เดียว: ให้จัดลำดับหน้าก่อน (ลำดับเริ่มต้น = ลำดับที่กดเลือก) */
+async function pdfSelected() {
+  if (busy) return;
+  const recs = [...selected].map((id) => captures.find((r) => r.id === id)).filter(Boolean);
+  if (!recs.length) return;
+  const order = await askPdfOrder(
+    recs.map((rec) => {
+      const hidden = isHiddenUrl(rec.url);
+      return {
+        id: rec.id,
+        title: mask(rec.title || hostOf(rec.url) || t('untitled'), hidden),
+        src: hidden ? '' : thumbUrl(rec),
+        load: hidden ? undefined : async () => (await renderCapture(rec))[0],
+      };
+    }),
+  );
+  if (!order || busy) return;
+  busy = true;
+  for (const b of els.selectBar.querySelectorAll('button')) b.disabled = true;
+  const pages = [];
+  let failed = 0;
+  try {
+    for (const [i, id] of order.entries()) {
+      els.selCount.textContent = t('preparingN', { i: i + 1, n: order.length });
+      const rec = recs.find((r) => r.id === id);
+      try {
+        pages.push(...(await renderCapture(rec)));
+      } catch (err) {
+        console.warn('[CrabCap] could not prepare', id, err);
+        failed += 1;
+      }
+    }
+    if (pages.length) {
+      downloadBlob(await imagesToPdf(pages), `CrabCap_${fileStamp(Date.now())}.pdf`);
+      toast(t('pdfDone', { n: order.length - failed }));
+    }
+    if (failed) toast(t('someFailed', { n: failed }), { error: true });
+  } catch (err) {
+    toast(t('downloadFailed', { msg: err.message }), { error: true });
+  } finally {
+    busy = false;
+    for (const b of els.selectBar.querySelectorAll('button')) b.disabled = false;
+    syncSelection();
+  }
+}
+els.selPdf.addEventListener('click', pdfSelected);
+
 els.selAll.addEventListener('click', () => {
   for (const r of filtered()) selected.add(r.id);
   syncSelection();
@@ -615,7 +662,7 @@ let deleteTimer;
 function resetDeleteButton() {
   clearTimeout(deleteTimer);
   els.selDelete.classList.remove('confirm');
-  els.selDelete.innerHTML = `${icon('trash')}<span>${t('delete')}</span>`;
+  els.selDelete.innerHTML = `${icon('trash')}<span>${t('deleteAll')}</span>`;
 }
 resetDeleteButton();
 document.addEventListener('langchange', resetDeleteButton);
@@ -650,9 +697,37 @@ els.selDelete.addEventListener('click', async () => {
   }
 });
 els.selZip.addEventListener('click', () => downloadSelected(true));
+els.selImages.addEventListener('click', () => downloadSelected(false));
+
+// เมนูเลือกรูปแบบดาวน์โหลด: เปิดเหนือปุ่มเพราะแถบอยู่ล่างจอ
+els.selMenu.addEventListener('beforetoggle', (e) => {
+  if (e.newState !== 'open') return;
+  const r = els.selMore.getBoundingClientRect();
+  els.selMenu.style.right = `${document.documentElement.clientWidth - r.right}px`;
+  els.selMenu.style.bottom = `${innerHeight - r.top + 8}px`;
+});
+els.selMenu.addEventListener('toggle', (e) => {
+  if (e.newState === 'open') els.selImages.focus();
+});
+els.selMenu.addEventListener('click', (e) => {
+  if (e.target.closest('button')) els.selMenu.hidePopover();
+});
+els.selMenu.addEventListener('keydown', (e) => {
+  const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const options = [...els.selMenu.children];
+  options[(options.indexOf(document.activeElement) + step + options.length) % options.length].focus();
+});
 
 // ---------- ตัวกรองและค้นหา ----------
-els.q.addEventListener('input', render);
+// ค้นหาหลังหยุดพิมพ์ ไม่วาดการ์ดใหม่ทุกตัวอักษร
+const SEARCH_DELAY_MS = 300;
+let searchTimer;
+els.q.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(render, SEARCH_DELAY_MS);
+});
 els.filters.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-mode]');
   if (!btn) return;
@@ -683,23 +758,18 @@ els.sort.addEventListener('click', (e) => {
   syncWhen();
   render();
 });
-els.date.max = localDay(Date.now());
-els.dateBtn.addEventListener('click', () => {
-  els.date.value = day;
-  try {
-    els.date.showPicker();
-  } catch (_) {
-    els.date.focus();
-  }
-});
-els.date.addEventListener('change', () => {
-  day = els.date.value;
-  syncWhen();
-  render();
+setupCalendar({
+  button: els.dateBtn,
+  getValue: () => day,
+  onPick: (value) => {
+    day = value;
+    syncWhen();
+    render();
+  },
+  getMarked: () => new Set(captures.map((r) => localDay(r.createdAt))),
 });
 els.dateClear.addEventListener('click', () => {
   day = '';
-  els.date.value = '';
   syncWhen();
   render();
 });
@@ -726,6 +796,8 @@ els.viewToggle.addEventListener('click', (e) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  // หน้าต่างจัดหน้า PDF หรือเมนูเปิดอยู่: Esc ปิดแค่ตัวนั้น ไม่ล้างรูปที่เลือก
+  if (document.querySelector('dialog[open], :popover-open')) return;
   // ปุ่ม / ตามตำแหน่งบนแป้น (ใช้ได้แม้แป้นเป็นภาษาไทย)
   const typing = e.target instanceof HTMLInputElement && e.target !== els.q;
   if (shortcutKey(e) === '/' && document.activeElement !== els.q && !typing && !e.metaKey && !e.ctrlKey) {
@@ -733,6 +805,7 @@ document.addEventListener('keydown', (e) => {
     els.q.focus();
   } else if (e.key === 'Escape' && document.activeElement === els.q) {
     els.q.value = '';
+    clearTimeout(searchTimer);
     render();
     els.q.blur();
   } else if (e.key === 'Escape' && selected.size && !busy) {

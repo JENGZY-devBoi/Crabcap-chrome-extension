@@ -38,7 +38,6 @@
       </div>
       <span class="date-pick">
         <button type="button" id="date-btn" data-icon="calendar"><span id="date-text"></span></button>
-        <input type="date" id="date" tabindex="-1" aria-hidden="true">
         <button type="button" id="date-clear" class="date-clear" data-icon="clear" hidden></button>
       </span>
     </div>
@@ -52,13 +51,25 @@
   <p id="empty" class="empty" hidden></p>
 
   <div class="select-bar" id="select-bar" role="toolbar" hidden>
-    <span class="sel-count" id="sel-count"></span>
-    <button class="btn ghost" id="sel-all" type="button" data-i18n="selectAllShown"></button>
-    <button class="btn ghost" id="sel-clear" type="button" data-i18n="clearSelection"></button>
+    <div class="sel-group">
+      <span class="sel-count" id="sel-count"></span>
+      <button class="btn ghost" id="sel-all" type="button" data-i18n="selectAllShown"></button>
+    </div>
     <span class="sel-divider" aria-hidden="true"></span>
-    <button class="btn ghost sel-delete" id="sel-delete" type="button"></button>
-    <button class="btn ghost" id="sel-files" type="button" data-icon="download"><span data-i18n="downloadFiles"></span></button>
-    <button class="btn primary" id="sel-zip" type="button" data-icon="zip"><span data-i18n="downloadZip"></span></button>
+    <div class="sel-split">
+      <button class="btn primary" id="sel-files" type="button" data-icon="download"><span data-i18n="downloadImages"></span></button>
+      <button class="btn primary sel-more" id="sel-more" type="button" data-icon="chevron" popovertarget="sel-menu" aria-haspopup="menu" data-i18n-aria="downloadAs"></button>
+      <div class="pop-menu" id="sel-menu" popover role="menu">
+        <button type="button" role="menuitem" id="sel-images" data-icon="image"><span data-i18n="asImages"></span></button>
+        <button type="button" role="menuitem" id="sel-pdf" data-icon="pdf"><span>PDF</span></button>
+        <button type="button" role="menuitem" id="sel-zip" data-icon="zip"><span>ZIP</span></button>
+      </div>
+    </div>
+    <span class="sel-divider" aria-hidden="true"></span>
+    <div class="sel-group">
+      <button class="btn ghost sel-delete" id="sel-delete" type="button"></button>
+      <button class="btn ghost" id="sel-clear" type="button" data-i18n="clearSelection"></button>
+    </div>
   </div>
 
   <script type="module" src="history.js"></script>
