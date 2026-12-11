@@ -72,6 +72,8 @@ const MENU_ITEMS = [
   ['element', 'captureElementTitle'],
   ['sep', null],
   ['window', 'captureWindowTitle'],
+  ['sep2', null],
+  ['panel', 'openPanel'],
 ];
 
 async function buildMenus() {
@@ -101,6 +103,11 @@ chrome.storage.onChanged.addListener((changes, area) => {
 chrome.contextMenus.onClicked.addListener((info, tab) => {
   const mode = String(info.menuItemId).replace('crabcap-', '');
   if (!tab) return;
+  if (mode === 'panel') {
+    // ต้องเรียกทันทีในจังหวะคลิก ห้ามมี await ก่อนหน้า
+    chrome.sidePanel.open({ windowId: tab.windowId });
+    return;
+  }
   if (mode === 'window') {
     // เหมือนปุ่มใน popup: หน้าต่างเล็กที่เปิดตัวเลือกหน้าต่างของ Chrome
     chrome.windows.create({

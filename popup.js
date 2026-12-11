@@ -117,6 +117,16 @@ function openPage(path, { library = false } = {}) {
 }
 document.getElementById('history').addEventListener('click', () => openPage('history.html'));
 
+// แผงรูปข้างจอ (คัดลอกไปวางใน Sheets/Docs) ต้องเรียก open ทันทีในจังหวะคลิก
+const panelBtn = document.getElementById('open-panel');
+const panelTip = () => (panelBtn.title = t('openPanel'));
+panelTip();
+document.addEventListener('langchange', panelTip);
+panelBtn.addEventListener('click', async () => {
+  await chrome.sidePanel.open({ windowId: tab.windowId });
+  window.close();
+});
+
 // แสดงปุ่มลัดตามที่ผู้ใช้ตั้งไว้จริง
 const commands = await chrome.commands.getAll();
 // ปุ่มลัดไม่แสดงบนปุ่ม แต่บอกไว้ใน tooltip ตอนชี้

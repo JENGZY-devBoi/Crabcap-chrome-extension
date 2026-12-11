@@ -1,7 +1,7 @@
 import { getCapture, patchCapture, listCaptures, deleteCapture } from './lib/db.js';
 import { Cropper, cropBlob, shiftAnnotations } from './lib/crop.js';
 import { makeThumb } from './lib/thumb.js';
-import { buildImages } from './lib/compose.js';
+import { buildImages, fitForSheets } from './lib/compose.js';
 import { imagesToPdf } from './lib/pdf.js';
 import { Annotator, COLORS, TOOLS, SIZES, FILLS, HEADS, OUTLINES, SHAPES, DASHES, DASH_TYPES, BORDERS, BORDER_TYPES, FONT_SIZES, FONT_TYPES, SIZED_TYPES, FILLED_TYPES, STEP_FILL_TYPES, HEAD_TYPES, OUTLINE_TYPES, SHAPE_TYPES, NO_COLOR_TYPES, DEFAULT_SIZE, DEFAULT_STEP_FILL } from './lib/annotate.js';
 import { hydrateIcons, icon, toast, hostOf, downloadBlob, shortcutKey, shortcutLabel, modKey, setTip } from './lib/ui.js';
@@ -26,6 +26,10 @@ const toolbarEl = document.getElementById('toolbar');
 const syncToolbarHeight = () => document.documentElement.style.setProperty('--toolbar-h', `${toolbarEl.offsetHeight}px`);
 new ResizeObserver(syncToolbarHeight).observe(toolbarEl);
 setupSettingsPopover(document.getElementById('settings-btn'));
+
+// เปิดอยู่ในแผง Crabtab (ดินสอบนการ์ด): ปุ่มกลับไปที่แผง
+const IN_PANEL = new URLSearchParams(location.search).has('panel');
+const HOME = IN_PANEL ? 'panel.html' : 'history.html';
 
 const els = {
   title: document.getElementById('title'),
@@ -112,7 +116,37 @@ init().catch((err) => {
   showEmpty(t('buildFailed', { msg: err.message }));
 });
 
+/** บันทึกโน้ตที่ค้างให้เสร็จ ก่อนออกจากหน้านี้ */
+async function flushNotes() {
+  clearTimeout(saveTimer);
+  if (!annotator || !record?.id) return;
+  annotator.commitEditor();
+  await patchCapture(record.id, { annotations: annotator.items, assets: annotator.usedAssets() });
+}
+
+function setupPanelMode() {
+  document.body.classList.add('panel-mode');
+  document.getElementById('zoom-out').classList.add('tip-start'); // ซูมอยู่ชิดขอบซ้าย
+
+  const back = document.querySelector('.bar .back');
+  back.href = 'panel.html';
+  back.dataset.i18nAria = 'panelBack';
+  back.setAttribute('aria-label', t('panelBack'));
+  back.innerHTML = icon('chevron');
+  back.addEventListener('click', async (e) => {
+    e.preventDefault();
+    try {
+      await flushNotes();
+    } catch (err) {
+      toast(t('saveNotesFailed', { msg: err.message }), { error: true });
+      return;
+    }
+    location.href = HOME;
+  });
+}
+
 async function init() {
+  if (IN_PANEL) setupPanelMode();
   const id = decodeURIComponent(location.hash.slice(1));
   els.canvas.innerHTML = `<div class="loading" aria-label="${t('loadingImage')}"></div>`;
   document.body.classList.add('page-loading');
@@ -1341,6 +1375,10 @@ async function deleteCurrentCapture() {
   await deleteCapture(gone);
   // ไม่ให้บันทึกโน้ตกลับไปที่รูปที่ลบแล้ว
   record = { ...record, id: null };
+  if (IN_PANEL) {
+    location.href = HOME; // ในแผง ลบแล้วกลับไปที่รายการ
+    return;
+  }
   const rest = (await listCaptures()).filter((rec) => rec.id !== gone);
   if (!rest.length) {
     sessionStorage.setItem('ba-toast', t('deleted'));
@@ -1942,7 +1980,7 @@ async function copy() {
   if (parts.length !== 1) return;
   try {
     // ส่ง Promise ให้ ClipboardItem เพื่อให้ยังนับเป็น user gesture ระหว่างรอสร้างภาพ
-    const blob = outputBlobs().then((b) => b[0]);
+    const blob = outputBlobs().then((b) => (IN_PANEL ? fitForSheets(b[0]) : b[0]));
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
     toast(t('copied'));
   } catch (err) {
@@ -1960,7 +1998,7 @@ function showEmpty(message, withLink = false) {
   if (withLink) {
     p.append(document.createElement('br'));
     const a = document.createElement('a');
-    a.href = 'history.html';
+    a.href = HOME;
     a.textContent = t('seeAllCaptures');
     p.append(a);
   }

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrabCap</title>
+  <script src="lib/boot.js"></script>
+  <link rel="stylesheet" href="styles/base.css">
+  <link rel="stylesheet" href="styles/panel.css">
+</head>
+<body>
+  <header>
+    <img class="mascot" src="icons/mascot-angry.svg" alt="" width="42" height="32">
+    <h1 data-i18n="panelTitle"></h1>
+    <span class="count" id="count"></span>
+    <button class="btn" id="open-editor" type="button" data-icon="external" hidden><span data-i18n="openEditor"></span></button>
+  </header>
+
+  <ul id="list"></ul>
+  <p id="empty" class="empty" hidden></p>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

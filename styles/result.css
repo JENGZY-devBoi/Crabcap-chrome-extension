@@ -1791,3 +1791,177 @@ body.switching .canvas {
 .stage[data-tool='step'] .annotations {
   cursor: none;
 }
+
+/* ---------- เปิดในแผง Crabtab: พื้นที่แคบ ตัดของที่ไม่จำเป็น ---------- */
+body.panel-mode .bar .back {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--ink);
+}
+
+body.panel-mode .bar .back .icon {
+  width: 18px;
+  height: 18px;
+  transform: rotate(90deg);
+}
+
+body.panel-mode .bar .sub,
+body.panel-mode .bar .divider,
+body.panel-mode .bar .settings-wrap,
+body.panel-mode #library-btn,
+body.panel-mode .lib-tools > .sep {
+  display: none;
+}
+
+body.panel-mode .crop-size {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+body.panel-mode .crop-footer {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  padding-inline: 10px;
+}
+
+/* แผงมีแค่ 2 แถว: หัว (กลับ · ชื่อ · คัดลอก · ดาวน์โหลด) และเครื่องมือ */
+body.panel-mode .bar {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 6px 8px;
+  background-color: var(--paper); /* ไม่ให้ภาพที่ซูมใหญ่ทะลุขึ้นมา */
+}
+
+body.panel-mode .actions {
+  grid-column: auto;
+  gap: 6px;
+}
+
+body.panel-mode .toolbar {
+  /* จอแคบปกติแถบเครื่องมือเลื่อนหายไปกับหน้า ในแผงมีแถวเดียว จึงให้ค้างไว้ */
+  position: sticky;
+  top: var(--bar-h, 48px);
+  grid-template-areas: 'tools';
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 6px;
+  padding-inline: 8px;
+  /* backdrop-filter จะทำให้ซูมที่ลอยอยู่ (fixed) ยึดกับแถบแทนขอบจอ */
+  backdrop-filter: none;
+  background: var(--paper);
+}
+
+/* ลบรูปลอยมุมขวาล่าง */
+body.panel-mode .toolbar .page-tools {
+  position: fixed;
+  right: 8px;
+  bottom: 8px;
+  z-index: 6;
+}
+
+body.panel-mode #delete-capture:not(.confirm):not(:hover) {
+  background: var(--paper);
+}
+
+body.panel-mode #delete-capture {
+  box-shadow: var(--shadow-lg);
+}
+
+body.panel-mode #delete-capture:hover:not(.confirm) {
+  background: color-mix(in srgb, var(--danger) 18%, var(--paper));
+}
+
+body.panel-mode .page-tools .tip {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+/* ซูมลอยมุมซ้ายล่าง (โหมดครอปซ่อนเองพร้อมแถบเครื่องมือ) */
+body.panel-mode .toolbar .lib-tools {
+  position: fixed;
+  top: auto;
+  left: 8px;
+  bottom: 8px;
+  z-index: 6;
+}
+
+body.panel-mode .toolbar .view-tools .zoom {
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+}
+
+body.panel-mode .zoom-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+body.panel-mode .lib-tools .tip {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+body.panel-mode .canvas {
+  padding-bottom: 56px;
+}
+
+body.panel-mode .toolbar .crop-mode {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1180px) {
+  body.panel-mode .tool-row {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+}
+
+/* ปุ่มคัดลอก/ดาวน์โหลดเหลือแค่ไอคอน (ข้อความยังอยู่ให้โปรแกรมอ่านจอ) */
+@media (max-width: 560px) {
+  body.panel-mode #copy span,
+  body.panel-mode #download span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body.panel-mode #copy,
+  body.panel-mode #download {
+    padding-inline: 9px;
+    gap: 0;
+  }
+}
+
+/* แคบสุด: ปุ่มเล็กลง */
+@media (max-width: 460px) {
+  body.panel-mode .toolbar {
+    column-gap: 2px;
+    padding-inline: 4px;
+  }
+
+  body.panel-mode .tool-row,
+  body.panel-mode .tool-row .group {
+    gap: 1px;
+  }
+
+  body.panel-mode .toolbar .icon-btn,
+  body.panel-mode .toolbar .style-btn {
+    width: 25px;
+    height: 28px;
+  }
+
+  body.panel-mode .toolbar .dd-btn {
+    height: 28px;
+    padding: 0 2px;
+  }
+}
+
+@media (max-width: 390px) {
+  body.panel-mode .toolbar .icon-btn,
+  body.panel-mode .toolbar .style-btn {
+    width: 23px;
+  }
+}
