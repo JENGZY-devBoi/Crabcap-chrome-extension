@@ -514,12 +514,12 @@ function wireToolbarOnce() {
   });
 }
 
-// เครื่องมือที่รวมอยู่ในปุ่มเดียว (ปุ่มแสดงตัวที่ใช้ล่าสุด กดแล้วมีให้เลือก)
-const TOOL_GROUPS = [['loupe', 'highlight']];
+// เครื่องมือที่ซ่อนอยู่ในเมนูของปุ่มรูปทรง (ปุ่มแสดงตัวที่ใช้ล่าสุด)
+const SHAPE_EXTRAS = ['loupe', 'highlight'];
 
 function renderToolButtons() {
   els.tools.replaceChildren(
-    ...TOOLS.filter((tool) => !TOOL_GROUPS.some((g) => g.indexOf(tool.id) > 0)).map((tool) => {
+    ...TOOLS.filter((tool) => !SHAPE_EXTRAS.includes(tool.id)).map((tool) => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'icon-btn tool';
@@ -531,80 +531,31 @@ function renderToolButtons() {
       setTip(b, t(tool.label), tool.key);
       b.disabled = !annotator;
       if (tool.id === 'rect') return shapePicker(b);
-      const group = TOOL_GROUPS.find((g) => g[0] === tool.id);
-      if (group) return toolGroupPicker(b, group);
       b.addEventListener('click', () => setTool(tool.id));
       return b;
     }),
   );
 }
 
-/** ปุ่มเดียวรวมหลายเครื่องมือ: กดแล้วมีรายการเครื่องมือในกลุ่มให้เลือก */
-function toolGroupPicker(b, group) {
-  const wrap = document.createElement('span');
-  wrap.className = 'dropdown shape-dd';
-  b.dataset.group = group.join(' ');
-  b.setAttribute('aria-haspopup', 'menu');
-  b.setAttribute('aria-expanded', 'false');
-  const menu = document.createElement('div');
-  menu.className = 'dd-menu tool-menu';
-  menu.setAttribute('role', 'menu');
-  menu.hidden = true;
-  const open = (show) => {
-    if (show) document.dispatchEvent(new Event('closemenus')); // เปิดอันนี้ = ปิดเมนูอื่นทั้งหมดก่อน
-    menu.hidden = !show;
-    b.setAttribute('aria-expanded', String(show));
-    if (show) {
-      for (const item of menu.children) item.setAttribute('aria-selected', String(item.dataset.value === b.dataset.tool));
-    }
-  };
-  for (const id of group) {
-    const tool = TOOLS.find((x) => x.id === id);
-    const item = document.createElement('button');
-    item.type = 'button';
-    item.className = 'dd-item';
-    item.dataset.value = id;
-    item.setAttribute('role', 'menuitemradio');
-    item.innerHTML = `${icon(tool.icon)}<span>${t(tool.label)}</span><kbd>${tool.key}</kbd>`;
-    item.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setTool(id);
-      open(false);
-    });
-    menu.append(item);
-  }
-  b.addEventListener('click', (e) => {
-    e.stopPropagation();
-    setTool(b.dataset.tool);
-    open(menu.hidden);
-  });
-  document.addEventListener('click', (e) => {
-    if (!menu.hidden && !wrap.contains(e.target)) open(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !menu.hidden) open(false);
-  });
-  document.addEventListener('closemenus', () => open(false));
-  wrap.append(b, menu);
-  return wrap;
-}
-
-/** ให้ปุ่มกลุ่มแสดงเครื่องมือที่เลือกอยู่ */
+/** ให้ปุ่มรูปทรงแสดงเครื่องมือที่เลือกอยู่ (รูปทรง แว่นขยาย หรือไฮไลต์) */
 function showGroupTool(id) {
-  const b = [...els.tools.querySelectorAll('.tool[data-group]')].find((x) => x.dataset.group.split(' ').includes(id));
-  if (!b || b.dataset.tool === id) return;
+  const b = els.tools.querySelector('.tool[data-group]');
+  if (!b || b.dataset.tool === id || !b.dataset.group.split(' ').includes(id)) return;
   const tool = TOOLS.find((x) => x.id === id);
+  const art = id === 'rect' ? annotator.shape : tool.icon;
   b.dataset.tool = id;
+  if (id === 'rect') b.dataset.shape = annotator.shape;
   b.setAttribute('aria-label', t(tool.label));
   b.setAttribute('aria-keyshortcuts', tool.key);
-  b.querySelector('svg.icon')?.replaceWith(document.createRange().createContextualFragment(icon(tool.icon)));
+  b.querySelector('svg.icon')?.replaceWith(document.createRange().createContextualFragment(icon(art)));
   setTip(b, t(tool.label), tool.key);
 }
 
-/** ปุ่มเครื่องมือรูปทรง: กดแล้วมีแถวรูปทรงให้เลือกทันที (สี่เหลี่ยม วงรี กล่องคำพูด ดาว) */
+/** ปุ่มเครื่องมือรูปทรง: กดแล้วมีแถวรูปทรงให้เลือกทันที คั่นเส้น ตามด้วยแว่นขยายและไฮไลต์ */
 function shapePicker(b) {
   const wrap = document.createElement('span');
   wrap.className = 'dropdown shape-dd';
+  b.dataset.group = ['rect', ...SHAPE_EXTRAS].join(' ');
   b.setAttribute('aria-haspopup', 'menu');
   b.setAttribute('aria-expanded', 'false');
   const menu = document.createElement('div');
@@ -616,7 +567,10 @@ function shapePicker(b) {
     menu.hidden = !show;
     b.setAttribute('aria-expanded', String(show));
     if (show) {
-      for (const item of menu.children) item.setAttribute('aria-pressed', String(item.dataset.shape === annotator.shape));
+      for (const item of menu.querySelectorAll('button')) {
+        const on = item.dataset.value ? item.dataset.value === activeTool : activeTool === 'rect' && item.dataset.shape === annotator.shape;
+        item.setAttribute('aria-pressed', String(on));
+      }
     }
   };
   for (const shape of SHAPES) {
@@ -636,9 +590,31 @@ function shapePicker(b) {
     });
     menu.append(item);
   }
+  const sep = document.createElement('span');
+  sep.className = 'shape-sep';
+  sep.setAttribute('aria-hidden', 'true');
+  menu.append(sep);
+  for (const id of SHAPE_EXTRAS) {
+    const tool = TOOLS.find((x) => x.id === id);
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'icon-btn plain';
+    item.dataset.value = id;
+    item.setAttribute('role', 'menuitemradio');
+    item.setAttribute('aria-label', t(tool.label));
+    item.setAttribute('aria-keyshortcuts', tool.key);
+    item.innerHTML = icon(tool.icon);
+    setTip(item, t(tool.label), tool.key);
+    item.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTool(id);
+      open(false);
+    });
+    menu.append(item);
+  }
   b.addEventListener('click', (e) => {
     e.stopPropagation();
-    setTool('rect');
+    setTool(b.dataset.tool);
     open(menu.hidden);
   });
   document.addEventListener('click', (e) => {

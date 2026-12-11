@@ -236,12 +236,12 @@ main {
    ใส่ !important เพื่อให้ลายเลื่อนได้แม้เปิดลดการเคลื่อนไหวในระบบ */
 :root {
   --holo-ink: rgb(255 255 255 / 0.2);
-  --holo-bg: linear-gradient(100deg, #155ab4, #bd357f);
+  --holo-bg: linear-gradient(100deg, #86161e, #c42a32);
 }
 
 :root[data-theme='light'] {
-  --holo-ink: rgb(96 52 150 / 0.22);
-  --holo-bg: linear-gradient(100deg, #cbe6ff, #ffd2ea);
+  --holo-ink: rgb(168 20 31 / 0.22);
+  --holo-bg: linear-gradient(100deg, #ffdadd, #ffc2c6);
 }
 
 .mode {
@@ -415,42 +415,26 @@ main {
   }
 }
 
-/* ==================== ลองพื้นเข้ม แสงฟ้าและชมพู + แสงเรืองด้านล่าง (ลบทั้งก้อนนี้ = กลับพื้นแบบเดิม) ==================== */
+/* ---------- การ์ดกระจกและแสงแดงจางๆ บนสีเดิมของแอป ---------- */
 :root {
-  --accent-rgb: 220 74 160;
-  --accent-deep-rgb: 164 40 118;
-  --paper: #05060f;
-  --ink: #f6f3ff;
-  --ink-soft: #c3bedd;
-  --line: rgb(200 190 255 / 0.14);
-  --line-strong: rgb(200 190 255 / 0.28);
-  --marker-ink: #9ed3ff;
-  --marker-soft: rgb(220 74 160 / 0.32);
-  --panel: rgb(16 15 34 / 0.9);
-  --glow-1: rgb(255 106 180 / 0.52);
-  --glow-2: rgb(132 98 232 / 0.38);
-  --glow-3: rgb(24 84 180 / 0.46);
-  --orb-1: rgb(52 146 255 / 0.4);
-  --orb-2: rgb(236 74 166 / 0.3);
-  --frost: rgb(255 255 255 / 0.1);
+  --panel: rgb(38 39 45 / 0.92);
+  --glow-1: rgb(229 56 59 / 0.16);
+  --glow-2: rgb(229 56 59 / 0.08);
+  --glow-3: rgb(176 24 32 / 0.06);
+  --orb-1: rgb(229 56 59 / 0.18);
+  --orb-2: rgb(176 24 32 / 0.12);
+  --frost: rgb(255 255 255 / 0.06);
   --frost-edge: rgb(255 255 255 / 0.11);
 }
 
 :root[data-theme='light'] {
-  --paper: #f9f8ff;
-  --ink: #1c1838;
-  --ink-soft: #5c5680;
-  --line: rgb(90 60 160 / 0.14);
-  --line-strong: rgb(90 60 160 / 0.26);
-  --marker-ink: #2a63c4;
-  --marker-soft: rgb(220 74 160 / 0.18);
-  --panel: rgb(255 255 255 / 0.86);
-  --glow-1: rgb(255 146 200 / 0.68);
-  --glow-2: rgb(192 168 250 / 0.46);
-  --glow-3: rgb(128 194 255 / 0.42);
-  --orb-1: rgb(96 176 255 / 0.42);
-  --orb-2: rgb(255 130 196 / 0.36);
-  --frost: rgb(255 255 255 / 0.85);
+  --panel: rgb(250 250 248 / 0.94);
+  --glow-1: rgb(229 56 59 / 0.12);
+  --glow-2: rgb(229 56 59 / 0.07);
+  --glow-3: rgb(176 24 32 / 0.04);
+  --orb-1: rgb(229 56 59 / 0.14);
+  --orb-2: rgb(176 24 32 / 0.08);
+  --frost: rgb(0 0 0 / 0.035);
   --frost-edge: rgb(255 255 255 / 0.9);
 }
 

@@ -3,7 +3,6 @@ body {
 }
 
 .bar {
-  border-bottom: 2px solid var(--marker) !important;
   position: sticky;
   top: 0;
   z-index: 10; /* แผงตั้งค่าที่เปิดจากแถบนี้ต้องอยู่เหนือปุ่ม filter และการ์ด */
@@ -13,7 +12,6 @@ body {
   padding: 12px 24px;
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
 }
 
 .brand {
@@ -29,10 +27,6 @@ body {
 }
 
 
-
-.brand .wordmark {
-  font-size: 16px;
-}
 
 .brand h1 {
   margin: 0;

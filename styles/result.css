@@ -4,7 +4,6 @@ body {
 
 /* ---------- แถบบน ---------- */
 .bar {
-  border-bottom: 2px solid var(--marker) !important;
   position: sticky;
   top: 0;
   z-index: 5;
@@ -15,7 +14,6 @@ body {
   padding: 4px 20px 4px 12px;
   background: color-mix(in srgb, var(--paper) 88%, transparent);
   backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--line);
 }
 
 .source {
@@ -1180,18 +1178,11 @@ body.cropping .canvas {
   display: none;
 }
 
-.tool-menu {
-  min-width: 170px;
-}
-
-.tool-menu .dd-item kbd {
-  margin-left: auto;
-  font-size: 11px;
-  color: var(--ink-soft);
-}
-
-.tool-menu .dd-item[aria-selected='true'] {
-  background: var(--marker-soft);
+.shape-sep {
+  align-self: stretch;
+  width: 1px;
+  margin: 3px 4px;
+  background: var(--line-strong);
 }
 
 /* ---------- แถบซ้าย: รูปอื่นที่แคปไว้ ---------- */
@@ -1468,7 +1459,17 @@ body.switching .canvas {
   width: 28px;
   height: 28px;
   border: 0;
+  border-radius: 0; /* พื้นตอนชี้ต้องชิดเส้นคั่น ไม่เป็นก้อนมนลอยๆ */
   background: none;
+}
+
+/* มนเฉพาะมุมด้านนอก ตามกรอบของกลุ่ม */
+.toolbar .view-tools .zoom #zoom-out {
+  border-radius: calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px);
+}
+
+.toolbar .view-tools .zoom #zoom-in {
+  border-radius: 0 calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0;
 }
 
 .toolbar .view-tools .zoom .icon-btn:hover:not(:disabled),
@@ -1481,6 +1482,7 @@ body.switching .canvas {
   height: 28px;
   min-width: 64px;
   border: 0;
+  border-radius: 0;
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
   background: none;
