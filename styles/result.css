@@ -1792,7 +1792,7 @@ body.switching .canvas {
   cursor: none;
 }
 
-/* ---------- เปิดในแผง Crabtab: พื้นที่แคบ ตัดของที่ไม่จำเป็น ---------- */
+/* ---------- เปิดในแผง Crabtab: ตัดของที่ไม่จำเป็น ---------- */
 body.panel-mode .bar .back {
   display: grid;
   place-items: center;
@@ -1815,31 +1815,32 @@ body.panel-mode .lib-tools > .sep {
   display: none;
 }
 
-body.panel-mode .crop-size {
+body.compact .crop-size {
   font-size: 12px;
   white-space: nowrap;
 }
 
-body.panel-mode .crop-footer {
+body.compact .crop-footer {
   flex-wrap: wrap;
   row-gap: 6px;
   padding-inline: 10px;
 }
 
-/* แผงมีแค่ 2 แถว: หัว (กลับ · ชื่อ · คัดลอก · ดาวน์โหลด) และเครื่องมือ */
-body.panel-mode .bar {
+/* ---------- ที่แคบ (แผง Crabtab หรือหน้าต่างแคบกว่า 860px): เหลือ 2 แถว คือหัวกับเครื่องมือ
+   ซูม (กับปุ่มรูปอื่น) ลอยซ้ายล่าง ลบรูปลอยขวาล่าง; class compact ตั้งใน result.js ---------- */
+body.compact .bar {
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 8px;
   padding: 6px 8px;
   background-color: var(--paper); /* ไม่ให้ภาพที่ซูมใหญ่ทะลุขึ้นมา */
 }
 
-body.panel-mode .actions {
+body.compact .actions {
   grid-column: auto;
   gap: 6px;
 }
 
-body.panel-mode .toolbar {
+body.compact .toolbar {
   /* จอแคบปกติแถบเครื่องมือเลื่อนหายไปกับหน้า ในแผงมีแถวเดียว จึงให้ค้างไว้ */
   position: sticky;
   top: var(--bar-h, 48px);
@@ -1853,32 +1854,32 @@ body.panel-mode .toolbar {
 }
 
 /* ลบรูปลอยมุมขวาล่าง */
-body.panel-mode .toolbar .page-tools {
+body.compact .toolbar .page-tools {
   position: fixed;
   right: 8px;
   bottom: 8px;
   z-index: 6;
 }
 
-body.panel-mode #delete-capture:not(.confirm):not(:hover) {
+body.compact #delete-capture:not(.confirm):not(:hover) {
   background: var(--paper);
 }
 
-body.panel-mode #delete-capture {
+body.compact #delete-capture {
   box-shadow: var(--shadow-lg);
 }
 
-body.panel-mode #delete-capture:hover:not(.confirm) {
+body.compact #delete-capture:hover:not(.confirm) {
   background: color-mix(in srgb, var(--danger) 18%, var(--paper));
 }
 
-body.panel-mode .page-tools .tip {
+body.compact .page-tools .tip {
   top: auto;
   bottom: calc(100% + 8px);
 }
 
 /* ซูมลอยมุมซ้ายล่าง (โหมดครอปซ่อนเองพร้อมแถบเครื่องมือ) */
-body.panel-mode .toolbar .lib-tools {
+body.compact .toolbar .lib-tools {
   position: fixed;
   top: auto;
   left: 8px;
@@ -1886,31 +1887,31 @@ body.panel-mode .toolbar .lib-tools {
   z-index: 6;
 }
 
-body.panel-mode .toolbar .view-tools .zoom {
+body.compact .toolbar .view-tools .zoom {
   background: var(--paper);
   box-shadow: var(--shadow-lg);
 }
 
-body.panel-mode .zoom-menu {
+body.compact .zoom-menu {
   top: auto;
   bottom: calc(100% + 6px);
 }
 
-body.panel-mode .lib-tools .tip {
+body.compact .lib-tools .tip {
   top: auto;
   bottom: calc(100% + 8px);
 }
 
-body.panel-mode .canvas {
+body.compact .canvas {
   padding-bottom: 56px;
 }
 
-body.panel-mode .toolbar .crop-mode {
+body.compact .toolbar .crop-mode {
   grid-column: 1 / -1;
 }
 
 @media (max-width: 1180px) {
-  body.panel-mode .tool-row {
+  body.compact .tool-row {
     flex-wrap: nowrap;
     gap: 3px;
   }
@@ -1918,8 +1919,8 @@ body.panel-mode .toolbar .crop-mode {
 
 /* ปุ่มคัดลอก/ดาวน์โหลดเหลือแค่ไอคอน (ข้อความยังอยู่ให้โปรแกรมอ่านจอ) */
 @media (max-width: 560px) {
-  body.panel-mode #copy span,
-  body.panel-mode #download span {
+  body.compact #copy span,
+  body.compact #download span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1928,8 +1929,8 @@ body.panel-mode .toolbar .crop-mode {
     white-space: nowrap;
   }
 
-  body.panel-mode #copy,
-  body.panel-mode #download {
+  body.compact #copy,
+  body.compact #download {
     padding-inline: 9px;
     gap: 0;
   }
@@ -1937,31 +1938,66 @@ body.panel-mode .toolbar .crop-mode {
 
 /* แคบสุด: ปุ่มเล็กลง */
 @media (max-width: 460px) {
-  body.panel-mode .toolbar {
+  body.compact .toolbar {
     column-gap: 2px;
     padding-inline: 4px;
   }
 
-  body.panel-mode .tool-row,
-  body.panel-mode .tool-row .group {
+  body.compact .tool-row,
+  body.compact .tool-row .group {
     gap: 1px;
   }
 
-  body.panel-mode .toolbar .icon-btn,
-  body.panel-mode .toolbar .style-btn {
+  body.compact .toolbar .icon-btn,
+  body.compact .toolbar .style-btn {
     width: 25px;
     height: 28px;
   }
 
-  body.panel-mode .toolbar .dd-btn {
+  body.compact .toolbar .dd-btn {
     height: 28px;
     padding: 0 2px;
   }
 }
 
 @media (max-width: 390px) {
-  body.panel-mode .toolbar .icon-btn,
-  body.panel-mode .toolbar .style-btn {
+  body.compact .toolbar .icon-btn,
+  body.compact .toolbar .style-btn {
     width: 23px;
+  }
+}
+
+body.compact:not(.panel-mode) .actions .divider {
+  display: none;
+}
+
+body.compact:not(.panel-mode) .toolbar .lib-tools {
+  gap: 6px;
+}
+
+body.compact:not(.panel-mode) #library-btn {
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+}
+
+body.compact:not(.panel-mode) #library-btn[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--marker) 22%, var(--paper));
+}
+
+/* แถบรูปอื่น: อยู่ใต้แถบเครื่องมือ และจบเหนือปุ่มลอย ไม่งั้นบังปุ่มที่ใช้ปิดตัวเอง */
+body.compact .library {
+  top: calc(var(--bar-h, 57px) + var(--toolbar-h, 44px));
+  bottom: 52px;
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 460px) {
+  body.compact:not(.panel-mode) .bar .back {
+    width: 44px;
+  }
+
+  body.compact:not(.panel-mode) .bar .back .mascot {
+    width: 40px;
+    height: auto;
   }
 }

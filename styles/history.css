@@ -123,6 +123,7 @@ body {
   align-items: center;
   gap: 6px;
   color: var(--ink-soft);
+  white-space: nowrap; /* ข้อความไม่หักบรรทัดแม้ที่แคบ */
 }
 
 .filters button .icon {
@@ -224,6 +225,54 @@ body {
   height: 15px;
 }
 
+/* จอแคบ: แถวบนเป็นชนิดการแคป เหลือไอคอน มีข้อความเฉพาะอันที่เลือก
+   แถวล่าง: เรียง/วันที่ชิดซ้าย มุมมองชิดขวา */
+@media (max-width: 640px) {
+  .filters > .seg {
+    display: flex;
+    width: 100%;
+  }
+
+  .filters > .seg button {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+
+  .filters > .seg button[aria-pressed='false'] {
+    gap: 0;
+    font-size: 0; /* ข้อความยังอยู่ให้โปรแกรมอ่านจอ */
+  }
+
+  .filters > .seg button .icon {
+    flex: none;
+    width: 16px;
+    height: 16px;
+  }
+
+  .filters .when-filter {
+    margin-left: 0;
+  }
+
+  .filters .view-toggle {
+    margin-left: auto;
+  }
+}
+
+/* แคบมาก: ลดช่องไฟ แถวล่างจะได้ไม่ตกเป็นสองแถวตอนเลือกวันที่ */
+@media (max-width: 420px) {
+  .filters,
+  .filters .when-filter {
+    gap: 4px;
+  }
+
+  .filters .when-filter button,
+  .filters .view-toggle button {
+    padding-inline: 7px;
+  }
+}
+
 /* ---------- มุมมองรายการ: การ์ดเป็นแถว ภาพย่อซ้าย ชื่อกลาง ข้อมูลและปุ่มขวา ---------- */
 .sites.list .grid {
   grid-template-columns: 1fr;
@@ -309,6 +358,7 @@ body {
 .sites {
   isolation: isolate; /* แถวที่ชี้อยู่ (z-index) ไม่ลอยทับแถบด้านบนตอนเลื่อนหน้า */
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* ชื่อยาวต้องไม่ดันหน้าให้กว้างเกินจอ */
   gap: 28px;
   padding: 18px 24px 48px;
 }
@@ -450,13 +500,14 @@ body {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 20px;
 }
 
 .card {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   border-radius: 0;
   background: var(--paper);

@@ -126,7 +126,6 @@ async function flushNotes() {
 
 function setupPanelMode() {
   document.body.classList.add('panel-mode');
-  document.getElementById('zoom-out').classList.add('tip-start'); // ซูมอยู่ชิดขอบซ้าย
 
   const back = document.querySelector('.bar .back');
   back.href = 'panel.html';
@@ -145,7 +144,20 @@ function setupPanelMode() {
   });
 }
 
+/** ที่แคบ (ในแผง หรือหน้าต่างแคบ) ใช้ผังย่อ: class compact ใน result.css */
+function setupCompactLayout() {
+  const narrow = matchMedia('(max-width: 860px)');
+  const sync = () => {
+    const compact = IN_PANEL || narrow.matches;
+    document.body.classList.toggle('compact', compact);
+    document.getElementById('zoom-out').classList.toggle('tip-start', compact); // ซูมอยู่ชิดขอบซ้าย
+  };
+  narrow.addEventListener('change', sync);
+  sync();
+}
+
 async function init() {
+  setupCompactLayout();
   if (IN_PANEL) setupPanelMode();
   const id = decodeURIComponent(location.hash.slice(1));
   els.canvas.innerHTML = `<div class="loading" aria-label="${t('loadingImage')}"></div>`;
